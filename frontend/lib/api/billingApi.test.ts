@@ -116,8 +116,8 @@ describe('billingApi', () => {
     const payload = {
       plan_id: 'investor' as const,
       interval: 'yearly' as const,
-      success_url: 'https://app.test/home?checkout=success',
-      cancel_url: 'https://app.test/home?checkout=canceled',
+      success_url: 'https://app.test/discussions?checkout=success',
+      cancel_url: 'https://app.test/discussions?checkout=canceled',
     };
     vi.mocked(apiPost).mockResolvedValue({ url: 'https://checkout.stripe.test' });
 

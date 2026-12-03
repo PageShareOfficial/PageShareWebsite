@@ -36,13 +36,13 @@ describe('useSafeBack', () => {
     expect(router.replace).not.toHaveBeenCalled();
   });
 
-  it('replaces with /home when the user landed directly', () => {
+  it('replaces with predictions when the user landed directly', () => {
     mockedCanGoBackInApp.mockReturnValue(false);
     const { result } = renderHook(() => useSafeBack());
 
     result.current();
 
-    expect(router.replace).toHaveBeenCalledWith('/home');
+    expect(router.replace).toHaveBeenCalledWith('/predictions');
     expect(router.back).not.toHaveBeenCalled();
   });
 

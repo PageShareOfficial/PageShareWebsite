@@ -18,7 +18,7 @@ vi.mock('@/lib/api/client', () => api);
 vi.mock('@/lib/feedCache', () => ({ clearFeedCache: vi.fn() }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: vi.fn() }),
-  usePathname: () => '/home',
+  usePathname: () => '/discussions',
 }));
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({

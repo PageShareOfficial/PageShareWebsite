@@ -18,7 +18,7 @@ import { useContentFilters } from '@/hooks/features/useContentFilters';
 import { useCommentsData } from '@/hooks/post/useCommentsData';
 import { getPostById, mapPostResponseToPost } from '@/lib/api/postApi';
 import { getErrorMessage } from '@/utils/error/getErrorMessage';
-import { ROUTES } from '@/constants/routes';
+import { ROUTES, signedInLandingPath } from '@/constants/routes';
 import type { Post } from '@/types';
 
 export default function PostDetailPage() {
@@ -86,7 +86,7 @@ export default function PostDetailPage() {
     currentUser,
     onDeleteRedirect: (deletedPostId: string) => {
       if (deletedPostId === postId) {
-        router.replace(ROUTES.home);
+        router.replace(signedInLandingPath());
       }
     }
   });
@@ -129,7 +129,7 @@ export default function PostDetailPage() {
         const foundPost = posts.find((p) => p.id === postId);
         if (!foundPost) {
           // Only redirect if post is truly not found after all checks
-          router.replace(ROUTES.home);
+          router.replace(signedInLandingPath());
         }
       }, 1000);
       return () => clearTimeout(timer);

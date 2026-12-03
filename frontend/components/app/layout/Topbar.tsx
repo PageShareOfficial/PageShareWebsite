@@ -14,7 +14,7 @@ import { useOnlineStatus } from '@/hooks/common/useOnlineStatus';
 import { useOfflineOverlay } from '@/contexts/OfflineOverlayContext';
 import { usePremiumOverlay } from '@/contexts/PremiumOverlayContext';
 import { useSubscription } from '@/hooks/billing/useSubscription';
-import { ROUTES, settingsDeleteAccountPath } from '@/constants/routes';
+import { ROUTES, settingsDeleteAccountPath, signedInLandingPath } from '@/constants/routes';
 
 export default function Topbar() {
   const router = useRouter();
@@ -116,7 +116,7 @@ export default function Topbar() {
 
           {/* Center: App Logo */}
           <div className="flex-1 flex items-center justify-center">
-            <Link href={ROUTES.home} prefetch={true} className="flex items-center">
+            <Link href={signedInLandingPath()} prefetch={true} className="flex items-center">
               <Image
                 src="/pageshare_final.png"
                 alt="PageShare Logo"

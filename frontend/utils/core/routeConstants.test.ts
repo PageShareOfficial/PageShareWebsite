@@ -31,7 +31,9 @@ describe('RESERVED_ROUTES', () => {
   const topLevelSegments = collectTopLevelSegments(APP_DIRECTORY);
 
   it('finds the app routes (sanity check)', () => {
-    expect(topLevelSegments).toEqual(expect.arrayContaining(['home', 'settings', 'ticker']));
+    expect(topLevelSegments).toEqual(
+      expect.arrayContaining(['discussions', 'settings', 'ticker']),
+    );
   });
 
   it.each(topLevelSegments)(

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ROUTES } from '@/constants/routes';
 import { Plus, MdLeaderboard } from '@/constants/icons';
 import Topbar from '@/components/app/layout/Topbar';
+import NetworkStatsCollapsible from '@/components/app/layout/NetworkStatsCollapsible';
 import Loading from '@/components/app/common/Loading';
 import PredictionsDashboard from '@/components/app/predictions/PredictionsDashboard';
 import PredictionSubmitUpgradeModal from '@/components/app/modals/PredictionSubmitUpgradeModal';
@@ -33,6 +34,7 @@ export default function PredictionsPage() {
   return (
     <>
       <Topbar />
+      <NetworkStatsCollapsible placement="mobile" />
       <div className="flex-1 flex pb-16 md:pb-0">
         <div className="w-full border-l border-r border-white/10 px-2 py-6 lg:px-4">
           <header className="mb-6 flex items-center justify-between gap-3">

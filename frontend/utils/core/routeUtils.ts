@@ -5,7 +5,7 @@ const USERNAME_SEGMENT_PATTERN = /^[a-z0-9_]{3,50}$/i;
 const FILE_EXTENSION_PATTERN = /\.[a-z0-9]+$/i;
 
 /**
- * Check if a route segment is a reserved route (e.g. home, settings, api).
+ * Check if a route segment is a reserved route (e.g. discussions, settings, api).
  * Used to avoid treating static routes as usernames. O(1) lookup.
  * Username existence is determined by the [username] page via API (backend is source of truth).
  */

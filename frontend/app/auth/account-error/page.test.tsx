@@ -29,7 +29,7 @@ describe('AccountErrorPage', () => {
 
   it('sends the user on when the profile loads', async () => {
     signedInSession();
-    resolvePostAuthPath.mockResolvedValue('/home');
+    resolvePostAuthPath.mockResolvedValue('/predictions');
     render(<AccountErrorPage />);
 
     await act(async () => {
@@ -37,7 +37,7 @@ describe('AccountErrorPage', () => {
     });
 
     expect(resolvePostAuthPath).toHaveBeenCalledWith('token');
-    expect(replace).toHaveBeenCalledWith('/home');
+    expect(replace).toHaveBeenCalledWith('/predictions');
   });
 
   it('returns to the landing page when the session is gone', async () => {

@@ -11,7 +11,12 @@ import Loading from '@/components/app/common/Loading';
 import { PrimaryButton } from '@/components/app/common/Button';
 import { useAuth } from '@/contexts/AuthContext';
 import { getErrorMessage } from '@/utils/error/getErrorMessage';
-import { AUTH_ERROR_CODES, ROUTES, landingWithError } from '@/constants/routes';
+import {
+  AUTH_ERROR_CODES,
+  ROUTES,
+  landingWithError,
+  signedInLandingPath,
+} from '@/constants/routes';
 
 const SUCCESS_REDIRECT_DELAY_MS = 2000;
 
@@ -61,7 +66,7 @@ export default function ResetPasswordPage() {
       await updatePassword(data.password);
       setSuccess(true);
       successRedirectTimerRef.current = setTimeout(
-        () => router.replace(ROUTES.home),
+        () => router.replace(signedInLandingPath()),
         SUCCESS_REDIRECT_DELAY_MS
       );
     } catch (err) {

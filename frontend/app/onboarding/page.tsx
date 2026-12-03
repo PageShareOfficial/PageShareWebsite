@@ -18,7 +18,7 @@ import LoadingState from '@/components/app/common/LoadingState';
 import AccountLoadErrorView from '@/components/auth/AccountLoadErrorView';
 import { getErrorMessage } from '@/utils/error/getErrorMessage';
 import { needsOnboarding } from '@/utils/auth/postAuthRedirect';
-import { ROUTES } from '@/constants/routes';
+import { ROUTES, signedInLandingPath } from '@/constants/routes';
 
 // Form validation schema
 const onboardingSchema = z.object({
@@ -122,7 +122,7 @@ export default function OnboardingPage() {
 
       await apiPost('/users/me/onboarding', payload, session.access_token);
       await refreshBackendUser();
-      router.replace(ROUTES.home);
+      router.replace(signedInLandingPath());
     } catch (err) {
       setSubmitError(getErrorMessage(err, 'Onboarding failed'));
     } finally {
@@ -135,7 +135,7 @@ export default function OnboardingPage() {
     if (loading) return;
     if (!session) return;
     if (backendUser && !needsOnboarding(backendUser)) {
-      router.replace(ROUTES.home);
+      router.replace(signedInLandingPath());
     }
   }, [loading, session, backendUser, router]);
 
