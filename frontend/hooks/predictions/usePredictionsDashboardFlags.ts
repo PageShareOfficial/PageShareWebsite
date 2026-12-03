@@ -17,7 +17,7 @@ export function usePredictionsDashboardFlags(
   return {
     showAnalystStats: variant !== 'investor',
     showSavedAnalysts: variant === 'investor',
-    showLeaderboardHeading: variant !== 'free',
+    showLeaderboardHeading: true,
     showLeaderboardAnalytics: true,
     showLeaderboardSaveAnalyst: variant === 'investor',
     analyticsOpensOwnPage: variant !== 'investor',

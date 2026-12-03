@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { ROUTES } from '@/constants/routes';
-import { Plus, MdLeaderboard } from '@/constants/icons';
+import { Plus } from '@/constants/icons';
 import Topbar from '@/components/app/layout/Topbar';
 import NetworkStatsCollapsible from '@/components/app/layout/NetworkStatsCollapsible';
 import Loading from '@/components/app/common/Loading';
@@ -36,12 +36,7 @@ export default function PredictionsPage() {
         <div className="w-full border-l border-r border-white/10 px-2 py-6 lg:px-4">
           <header className="mb-6 flex items-center justify-between gap-3">
             <div>
-              <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
-                {header.showLeaderboardIcon && (
-                  <MdLeaderboard className="h-6 w-6 text-amber-400/90" aria-hidden />
-                )}
-                {header.title}
-              </h1>
+              <h1 className="text-2xl font-bold text-white">{header.title}</h1>
             </div>
             {header.showSubmit && (
               <Link href={ROUTES.submitPrediction} prefetch className={submitButtonClass}>
