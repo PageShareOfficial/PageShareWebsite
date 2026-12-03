@@ -113,9 +113,6 @@ def create_prediction(
     thesis_image_url: Optional[str] = None,
     client_timezone: Optional[str] = None,
 ) -> Prediction:
-    if not is_analyst_user(db, user_id):
-        raise AnalystRequiredError("Analyst subscription required to submit predictions.")
-
     if (
         count_predictions_submitted_today(db, user_id, client_timezone=client_timezone)
         >= MAX_PREDICTIONS_PER_DAY

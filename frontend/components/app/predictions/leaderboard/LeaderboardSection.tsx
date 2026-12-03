@@ -14,7 +14,7 @@ interface LeaderboardSectionProps {
   showHeading: boolean;
   showAnalytics: boolean;
   showSaveAnalyst: boolean;
-  analyticsRequiresUpgrade: boolean;
+  analyticsOpensOwnPage: boolean;
   maskIdentity?: boolean;
   viewerHandle?: string | null;
   isLoading?: boolean;
@@ -41,7 +41,7 @@ export default function LeaderboardSection({
   showHeading,
   showAnalytics,
   showSaveAnalyst,
-  analyticsRequiresUpgrade,
+  analyticsOpensOwnPage,
   maskIdentity = false,
   viewerHandle = null,
   isLoading = false,
@@ -51,9 +51,7 @@ export default function LeaderboardSection({
   loadMoreDisabled = false,
 }: LeaderboardSectionProps) {
   const [isAnalyticsUpgradeOpen, setIsAnalyticsUpgradeOpen] = useState(false);
-
   const openAnalyticsUpgrade = () => setIsAnalyticsUpgradeOpen(true);
-  const closeAnalyticsUpgrade = () => setIsAnalyticsUpgradeOpen(false);
 
   return (
     <div className="space-y-3">
@@ -80,10 +78,10 @@ export default function LeaderboardSection({
                   entry={entry}
                   showAnalytics={showAnalytics}
                   showSaveAnalyst={showSaveAnalyst}
-                  analyticsRequiresUpgrade={analyticsRequiresUpgrade}
+                  analyticsOpensOwnPage={analyticsOpensOwnPage}
+                  onAnalyticsUpgradeRequired={openAnalyticsUpgrade}
                   maskIdentity={maskIdentity}
                   viewerHandle={viewerHandle}
-                  onAnalyticsUpgradeRequired={openAnalyticsUpgrade}
                 />
               ))}
             </div>
@@ -92,10 +90,10 @@ export default function LeaderboardSection({
               entries={entries}
               showAnalytics={showAnalytics}
               showSaveAnalyst={showSaveAnalyst}
-              analyticsRequiresUpgrade={analyticsRequiresUpgrade}
+              analyticsOpensOwnPage={analyticsOpensOwnPage}
+              onAnalyticsUpgradeRequired={openAnalyticsUpgrade}
               maskIdentity={maskIdentity}
               viewerHandle={viewerHandle}
-              onAnalyticsUpgradeRequired={openAnalyticsUpgrade}
             />
             <LeaderboardFooter
               hasMore={hasMore && !isLoading}
@@ -106,10 +104,9 @@ export default function LeaderboardSection({
           </>
         )}
       </div>
-
       <ViewAnalystAnalyticsUpgradeModal
         isOpen={isAnalyticsUpgradeOpen}
-        onClose={closeAnalyticsUpgrade}
+        onClose={() => setIsAnalyticsUpgradeOpen(false)}
       />
     </div>
   );

@@ -17,7 +17,7 @@ interface LeaderboardMobileRowProps {
   entry: LeaderboardEntry;
   showAnalytics: boolean;
   showSaveAnalyst: boolean;
-  analyticsRequiresUpgrade: boolean;
+  analyticsOpensOwnPage: boolean;
   onAnalyticsUpgradeRequired: () => void;
   maskIdentity?: boolean;
   viewerHandle?: string | null;
@@ -36,7 +36,7 @@ export default function LeaderboardMobileRow({
   entry,
   showAnalytics,
   showSaveAnalyst,
-  analyticsRequiresUpgrade,
+  analyticsOpensOwnPage,
   onAnalyticsUpgradeRequired,
   maskIdentity = false,
   viewerHandle = null,
@@ -76,7 +76,8 @@ export default function LeaderboardMobileRow({
           entry={entry}
           showAnalytics={showAnalytics}
           showSaveAnalyst={showSaveAnalyst}
-          analyticsRequiresUpgrade={analyticsRequiresUpgrade}
+          analyticsOpensOwnPage={analyticsOpensOwnPage}
+          isOwnRow={isOwnRow}
           onAnalyticsUpgradeRequired={onAnalyticsUpgradeRequired}
           maskIdentity={maskThisRow}
           layout="mobile"

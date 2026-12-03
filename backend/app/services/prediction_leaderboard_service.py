@@ -204,7 +204,7 @@ def list_prediction_leaderboard(
     per_page: int = DEFAULT_LEADERBOARD_PER_PAGE,
     now: Optional[datetime] = None,
 ) -> tuple[list[LeaderboardEntryRow], int]:
-    """Rank active analyst subscribers by 30-day Net RR (paginated)."""
+    """Rank analyst subscribers and prediction authors by 30-day Net RR."""
     now = now or datetime.now(timezone.utc)
     safe_page = max(1, page)
     safe_per_page = max(1, min(per_page, MAX_LEADERBOARD_PER_PAGE))

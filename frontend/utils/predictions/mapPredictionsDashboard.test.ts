@@ -23,6 +23,14 @@ describe('mapLeaderboardEntry', () => {
     expect(mapLeaderboardEntry(withoutPending).pendingCount).toBe(0);
   });
 
+  it('gives the blue tick only when the API sends an analyst plan', () => {
+    expect(mapLeaderboardEntry(API_ENTRY).subscriptionPlanId).toBeUndefined();
+    expect(
+      mapLeaderboardEntry({ ...API_ENTRY, subscription_plan_id: 'analyst' })
+        .subscriptionPlanId
+    ).toBe('analyst');
+  });
+
   it('keeps the resolved counts alongside pending', () => {
     const entry = mapLeaderboardEntry(API_ENTRY);
     expect(entry.predictionsCount).toBe(12);

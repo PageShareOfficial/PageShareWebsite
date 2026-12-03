@@ -11,13 +11,7 @@ from app.models.prediction import Prediction
 from app.models.user import User
 from app.models.user_entitlement import UserEntitlement
 from app.services.prediction_rr_utils import net_rr_contribution, setup_risk_reward
-from app.services.prediction_service import AnalystRequiredError, is_analyst_user
-from app.services.saved_analyst_service import (
-    AnalystTargetRequiredError,
-    InvestorRequiredError,
-    assert_analyst_target,
-    assert_investor_user,
-)
+from app.services.saved_analyst_service import assert_investor_user
 from app.services.subscription_service import row_grants_premium
 from app.services.user_service import get_user_by_username
 from app.services.billing_constants import PLAN_ID_ANALYST
@@ -129,15 +123,28 @@ def _win_rate_percent(wins: int, losses: int) -> Optional[float]:
     return round(100.0 * wins / decided, 1)
 
 
-def _analyst_user_ids(db: Session) -> set[UUID]:
+def _active_analyst_subscriber_ids(db: Session) -> set[UUID]:
     rows = (
         db.query(UserEntitlement)
         .filter(UserEntitlement.plan_id == PLAN_ID_ANALYST)
         .all()
     )
-    return {
-        row.user_id for row in rows if row_grants_premium(row)
-    }
+    return {row.user_id for row in rows if row_grants_premium(row)}
+
+
+def _prediction_author_ids(db: Session) -> set[UUID]:
+    rows = (
+        db.query(Prediction.user_id)
+        .filter(Prediction.status != PREDICTION_STATUS_INVALID)
+        .distinct()
+        .all()
+    )
+    return {user_id for (user_id,) in rows}
+
+
+def _analyst_user_ids(db: Session) -> set[UUID]:
+    """Analyst subscribers plus anyone who has submitted a prediction."""
+    return _active_analyst_subscriber_ids(db) | _prediction_author_ids(db)
 
 
 def compute_leaderboard_rank(
@@ -400,10 +407,6 @@ def build_analytics_dashboard(
 def get_own_analytics_dashboard(
     db: Session, viewer_id: UUID
 ) -> tuple[User, PredictionAnalyticsDashboard]:
-    if not is_analyst_user(db, viewer_id):
-        raise AnalystRequiredError(
-            "Analyst subscription required to view your analytics."
-        )
     user = db.get(User, viewer_id)
     if user is None:
         raise ValueError("User not found")
@@ -417,7 +420,6 @@ def get_analyst_dashboard_for_investor(
     analyst = get_user_by_username(db, username)
     if analyst is None:
         raise LookupError("Analyst not found")
-    assert_analyst_target(db, analyst.id)
     return analyst, build_analytics_dashboard(db, analyst.id)
 
 

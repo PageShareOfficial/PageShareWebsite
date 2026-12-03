@@ -15,8 +15,7 @@ export default function PredictionsDashboard() {
   const flags = usePredictionsDashboardFlags(variant);
   const { backendUser } = useAuth();
   const isOnline = useOnlineStatus();
-  const showAnalystStatsBlock =
-    flags.showAnalystStats || (isResolving && variant === 'analyst');
+  const showOwnStats = variant === 'analyst' || (variant === 'free' && !isResolving);
 
   const {
     leaderboard,
@@ -30,17 +29,16 @@ export default function PredictionsDashboard() {
     loadMoreLeaderboard,
     retryLeaderboard,
     retryAnalystScore,
-  } = usePredictionsDashboardData({ loadAnalystScore: flags.showAnalystStats });
+  } = usePredictionsDashboardData({ loadAnalystScore: showOwnStats });
 
-  const showAnalystStatsLoading =
-    flags.showAnalystStats && !analystScore && !analystScoreError;
+  const showAnalystStatsLoading = showOwnStats && !analystScore && !analystScoreError;
   const showLeaderboardHeading = flags.showLeaderboardHeading;
   const showSavedAnalystsBlock =
     flags.showSavedAnalysts || (isResolving && variant === 'investor');
 
   return (
     <div className="space-y-6">
-      {showAnalystStatsBlock && (
+      {showOwnStats && (
         <>
           {analystScoreError && !isAnalystScoreLoading ? (
             <ErrorState
@@ -74,7 +72,7 @@ export default function PredictionsDashboard() {
           showHeading={showLeaderboardHeading}
           showAnalytics={flags.showLeaderboardAnalytics}
           showSaveAnalyst={flags.showLeaderboardSaveAnalyst}
-          analyticsRequiresUpgrade={flags.analyticsRequiresUpgrade}
+          analyticsOpensOwnPage={flags.analyticsOpensOwnPage}
           maskIdentity={flags.maskLeaderboardIdentity}
           viewerHandle={backendUser?.username}
           hasMore={hasMoreLeaderboard}

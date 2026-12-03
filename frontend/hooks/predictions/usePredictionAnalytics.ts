@@ -38,11 +38,7 @@ export function usePredictionAnalytics(
   subjectUsername?: string
 ): UsePredictionAnalyticsResult {
   const { session, loading: authLoading } = useAuth();
-  const {
-    isAnalystPlan,
-    isInvestorPlan,
-    isLoading: subscriptionLoading,
-  } = useSubscription();
+  const { isInvestorPlan, isLoading: subscriptionLoading } = useSubscription();
   const isOnline = useOnlineStatus();
   const accessToken = session?.access_token;
   const isOwnAnalytics = !subjectUsername?.trim();
@@ -79,7 +75,7 @@ export function usePredictionAnalytics(
   }, [accessState, isOfflineError, isOnline, retry]);
 
   useEffect(() => {
-    if (authLoading || subscriptionLoading) {
+    if (authLoading || (!isOwnAnalytics && subscriptionLoading)) {
       setAccessState('loading');
       return;
     }
@@ -93,16 +89,7 @@ export function usePredictionAnalytics(
       return;
     }
 
-    if (isOwnAnalytics) {
-      if (!isAnalystPlan) {
-        setAccessState('forbidden');
-        setDashboard(null);
-        setErrorMessage(null);
-        setIsOfflineError(false);
-        setIsShowingStaleDashboard(false);
-        return;
-      }
-    } else if (!isInvestorPlan) {
+    if (!isOwnAnalytics && !isInvestorPlan) {
       setAccessState('forbidden');
       setDashboard(null);
       setErrorMessage(null);
@@ -197,7 +184,6 @@ export function usePredictionAnalytics(
     accessToken,
     authLoading,
     fetchKey,
-    isAnalystPlan,
     isInvestorPlan,
     isOnline,
     isOwnAnalytics,

@@ -80,8 +80,6 @@ def test_investor_prediction_detail_does_not_settle():
         "app.services.prediction_analytics_predictions_service.get_user_by_username",
         return_value=analyst,
     ), patch(
-        "app.services.prediction_analytics_predictions_service.assert_analyst_target",
-    ), patch(
         "app.services.prediction_analytics_predictions_service.get_prediction_for_index",
         return_value=(3, prediction),
     ) as mock_get:
