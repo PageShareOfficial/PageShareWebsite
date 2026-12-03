@@ -39,10 +39,8 @@ export const ROUTES = {
   accountError: '/auth/account-error',
 } as const;
 
-export type SignedInLandingPath = typeof ROUTES.predictions;
-
 /** Default destination after sign-in; leaderboard lives here. Feed: ROUTES.discussions */
-export function signedInLandingPath(): SignedInLandingPath {
+export function signedInLandingPath() {
   return ROUTES.predictions;
 }
 

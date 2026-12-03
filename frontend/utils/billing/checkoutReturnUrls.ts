@@ -11,8 +11,8 @@ export function buildCheckoutReturnUrls(): {
     typeof window !== 'undefined' ? window.location.origin : '';
 
   return {
-    success_url: `${origin}${ROUTES.discussions}?${CHECKOUT_SUCCESS_PARAM}`,
-    cancel_url: `${origin}${ROUTES.discussions}?${CHECKOUT_CANCELED_PARAM}`,
+    success_url: `${origin}${ROUTES.predictions}?${CHECKOUT_SUCCESS_PARAM}`,
+    cancel_url: `${origin}${ROUTES.predictions}?${CHECKOUT_CANCELED_PARAM}`,
   };
 }
 
