@@ -94,11 +94,11 @@ describe('GET /auth/callback', () => {
       data: { session: { access_token: 'token' } },
       error: null,
     });
-    resolvePostAuthPath.mockResolvedValue('/home');
+    resolvePostAuthPath.mockResolvedValue('/predictions');
 
     const response = await GET(callbackRequest('?code=one-time'));
 
-    expect(response.headers.get('location')).toBe('http://localhost:3000/home');
+    expect(response.headers.get('location')).toBe('http://localhost:3000/predictions');
   });
 
   it('shows the retry page when the account cannot be loaded', async () => {

@@ -1,8 +1,8 @@
 import { apiGet, apiPost, getBaseUrl } from '@/lib/api/client';
-import { ROUTES } from '@/constants/routes';
+import { ROUTES, signedInLandingPath } from '@/constants/routes';
 import { AccountLoadError, reportAccountLoadFailure } from '@/utils/auth/accountLoadError';
 
-type PostAuthPath = typeof ROUTES.onboarding | typeof ROUTES.home;
+type PostAuthPath = typeof ROUTES.onboarding | ReturnType<typeof signedInLandingPath>;
 
 type OnboardingState = { onboarding_completed?: boolean };
 
@@ -28,7 +28,7 @@ async function resolveDestinationFromProfile(accessToken: string): Promise<PostA
     reportAccountLoadFailure(err, 'auth_callback');
     throw new AccountLoadError();
   }
-  return needsOnboarding(user) ? ROUTES.onboarding : ROUTES.home;
+  return needsOnboarding(user) ? ROUTES.onboarding : signedInLandingPath();
 }
 
 /**

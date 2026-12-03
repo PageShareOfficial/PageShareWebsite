@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
-  House,
+  MessageCircle,
   Search,
   FlaskConical,
   User,
@@ -29,7 +29,12 @@ import { useClickOutside } from '@/hooks/common/useClickOutside';
 import AvatarWithFallback from '@/components/app/common/AvatarWithFallback';
 import AuthorBadges from '@/components/app/common/AuthorBadges';
 import Skeleton from '@/components/app/common/Skeleton';
-import { ROUTES, profilePath, settingsDeleteAccountPath } from '@/constants/routes';
+import {
+  ROUTES,
+  profilePath,
+  settingsDeleteAccountPath,
+  signedInLandingPath,
+} from '@/constants/routes';
 
 const PostComposer = dynamic(() => import('../composer/PostComposer'), { ssr: false });
 
@@ -39,7 +44,6 @@ export default function Sidebar() {
   const { currentUser } = useCurrentUser();
   const { signOut, loading: authLoading } = useAuth();
   const { isOpen: isPremiumOpen, openPremium } = usePremiumOverlay();
-  const [activeNav, setActiveNav] = useState('Home');
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isComposerModalOpen, setIsComposerModalOpen] = useState(false);
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
@@ -90,10 +94,10 @@ export default function Sidebar() {
   // All nav items including watchlist for mobile and tablet
   // Profile uses prefetch={false} to avoid compiling /[username] before login (prevents 401s)
   const hasProfile = Boolean(currentUser?.handle);
-  const profileHref = currentUser?.handle ? profilePath(currentUser.handle) : ROUTES.home;
+  const profileHref = hasProfile ? profilePath(currentUser.handle) : '#';
   const allNavItems = [
-    { name: 'Home', icon: House, href: ROUTES.home, prefetch: true },
     { name: 'Predictions', icon: LuChartCandlestick, href: ROUTES.predictions, prefetch: true },
+    { name: 'Discussions', icon: MessageCircle, href: ROUTES.discussions, prefetch: true },
     { name: 'Discover', icon: Search, href: ROUTES.discover, prefetch: true },
     { name: 'Labs', icon: FlaskConical, href: ROUTES.labs, prefetch: true },
     { name: 'Watchlist', icon: List, href: ROUTES.watchlist, prefetch: true },
@@ -110,10 +114,10 @@ export default function Sidebar() {
   // Desktop nav items (without watchlist since it's in right rail, but with Premium and Settings)
   const desktopNavItems = allNavItems.filter(item => item.name !== 'Watchlist');
   
-  // Mobile nav items: Home, Discover, Labs, Watchlist, More, Profile (More will have dropdown with Settings and Bookmarks)
+  // Mobile nav items: Predictions, Discussions, Discover, Watchlist, More, Profile
   const mobileNavItems = [
-    { name: 'Home', icon: House, href: ROUTES.home, prefetch: true },
     { name: 'Predictions', icon: LuChartCandlestick, href: ROUTES.predictions, prefetch: true },
+    { name: 'Discussions', icon: MessageCircle, href: ROUTES.discussions, prefetch: true },
     { name: 'Discover', icon: Search, href: ROUTES.discover, prefetch: true },
     { name: 'Watchlist', icon: List, href: ROUTES.watchlist, prefetch: true },
     { name: 'More', icon: Ellipsis, href: '#', isMore: true, prefetch: true },
@@ -123,20 +127,30 @@ export default function Sidebar() {
   // Tablet nav items (without watchlist since it's a floating button, but with Premium and Settings)
   const tabletNavItems = allNavItems.filter(item => item.name !== 'Watchlist');
 
-  // Determine active nav based on current pathname
-  const getActiveNav = (href: string) => {
+  const isProfileRouteActive = (handle: string) => {
+    const base = profilePath(handle);
+    return pathname === base || pathname.startsWith(`${base}/`);
+  };
+
+  const getActiveNav = (href: string, navName?: string) => {
     if (href === '#') return false;
+    if (navName === 'Profile') {
+      return hasProfile && isProfileRouteActive(currentUser.handle);
+    }
     if (href === ROUTES.settings) {
       return pathname === ROUTES.settings || pathname.startsWith(`${ROUTES.settings}/`);
     }
-    return pathname === href || (href === ROUTES.home && pathname === ROUTES.landing);
+    return (
+      pathname === href ||
+      (href === ROUTES.predictions && pathname === ROUTES.landing)
+    );
   };
 
   const renderNavItem = (item: (typeof allNavItems)[0]) => {
     const Icon = item.icon;
     const isPremium = item.name === 'Premium';
     const isProfile = item.name === 'Profile';
-    const isActive = isPremium ? isPremiumOpen : getActiveNav(item.href);
+    const isActive = isPremium ? isPremiumOpen : getActiveNav(item.href, item.name);
     const itemClassName = `flex items-center justify-center lg:justify-start lg:space-x-3 px-2 lg:px-4 py-3 rounded-xl transition-colors group ${
       isActive ? 'bg-white/10 text-white font-medium' : 'text-gray-300 hover:bg-white/5'
     }`;
@@ -146,10 +160,7 @@ export default function Sidebar() {
         <button
           key={item.name}
           type="button"
-          onClick={() => {
-            openPremium();
-            setActiveNav(item.name);
-          }}
+          onClick={openPremium}
           className={`w-full ${itemClassName}`}
           aria-expanded={isPremiumOpen}
           title={item.name}
@@ -167,10 +178,13 @@ export default function Sidebar() {
         prefetch={item.prefetch !== false}
         onMouseEnter={isProfile && hasProfile ? () => router.prefetch(profileHref) : undefined}
         onFocus={isProfile && hasProfile ? () => router.prefetch(profileHref) : undefined}
-        onClick={() => setActiveNav(item.name)}
+        onClick={(event) => {
+          if (isProfile && !hasProfile) event.preventDefault();
+        }}
         className={itemClassName}
         aria-current={isActive ? 'page' : undefined}
         title={item.name}
+        aria-disabled={isProfile && !hasProfile ? true : undefined}
       >
         <Icon className="w-5 h-5 shrink-0" />
         <span className="hidden lg:inline">{item.name}</span>
@@ -184,7 +198,7 @@ export default function Sidebar() {
       <aside className="hidden md:flex flex-col h-screen sticky top-0 border-r border-white/10 bg-black transition-all duration-300 md:w-20 lg:w-[275px] shrink-0 z-10">
         {/* Logo Header */}
         <div className="p-4 lg:pl-2 lg:pr-2 flex items-center justify-center lg:justify-start">
-          <Link href={ROUTES.home} prefetch={true} className="flex items-center lg:px-6">
+          <Link href={signedInLandingPath()} prefetch={true} className="flex items-center lg:px-6">
             <Image
               src="/pageshare_final.png"
               alt="PageShare Logo"
@@ -310,7 +324,7 @@ export default function Sidebar() {
         <div className="flex items-center justify-around h-16 max-w-full">
           {mobileNavItems.map((item) => {
             const Icon = item.icon;
-            const isActive = item.isMore ? false : getActiveNav(item.href);
+            const isActive = item.isMore ? false : getActiveNav(item.href, item.name);
             const isMore = (item as any).isMore;
             
             if (isMore) {
@@ -334,10 +348,7 @@ export default function Sidebar() {
                       <Link
                         href={ROUTES.events}
                         prefetch={true}
-                        onClick={() => {
-                          setIsMoreMenuOpen(false);
-                          setActiveNav('Events');
-                        }}
+                        onClick={() => setIsMoreMenuOpen(false)}
                         className={`flex items-center space-x-3 px-4 py-3 hover:bg-white/5 transition-colors ${
                           getActiveNav(ROUTES.events) ? 'bg-white/10 text-white' : 'text-white'
                         }`}
@@ -348,12 +359,9 @@ export default function Sidebar() {
                       <Link
                         href={ROUTES.labs}
                         prefetch={true}
-                        onClick={() => {
-                          setIsMoreMenuOpen(false);
-                          setActiveNav('Labs');
-                        }}
+                        onClick={() => setIsMoreMenuOpen(false)}
                         className={`flex items-center space-x-3 px-4 py-3 hover:bg-white/5 transition-colors border-t border-white/10 ${
-                          getActiveNav('/labs') ? 'bg-white/10 text-white' : 'text-white'
+                          getActiveNav(ROUTES.labs) ? 'bg-white/10 text-white' : 'text-white'
                         }`}
                       >
                         <FlaskConical className="w-4 h-4" />
@@ -362,12 +370,9 @@ export default function Sidebar() {
                       <Link
                         href={ROUTES.bookmarks}
                         prefetch={true}
-                        onClick={() => {
-                          setIsMoreMenuOpen(false);
-                          setActiveNav('Bookmarks');
-                        }}
+                        onClick={() => setIsMoreMenuOpen(false)}
                         className={`flex items-center space-x-3 px-4 py-3 hover:bg-white/5 transition-colors border-t border-white/10 ${
-                          getActiveNav('/bookmarks') ? 'bg-white/10 text-white' : 'text-white'
+                          getActiveNav(ROUTES.bookmarks) ? 'bg-white/10 text-white' : 'text-white'
                         }`}
                       >
                         <Bookmark className="w-4 h-4" />
@@ -377,10 +382,7 @@ export default function Sidebar() {
                         <Link
                           href={ROUTES.admin}
                           prefetch={false}
-                          onClick={() => {
-                            setIsMoreMenuOpen(false);
-                            setActiveNav('Admin');
-                          }}
+                          onClick={() => setIsMoreMenuOpen(false)}
                           className={`flex items-center space-x-3 px-4 py-3 hover:bg-white/5 transition-colors border-t border-white/10 ${
                             getActiveNav(ROUTES.admin) ? 'bg-white/10 text-white' : 'text-white'
                           }`}
@@ -393,7 +395,6 @@ export default function Sidebar() {
                         type="button"
                         onClick={() => {
                           setIsMoreMenuOpen(false);
-                          setActiveNav('Premium');
                           openPremium();
                         }}
                         className={`w-full flex items-center space-x-3 px-4 py-3 hover:bg-white/5 transition-colors border-t border-white/10 text-left ${
@@ -406,10 +407,7 @@ export default function Sidebar() {
                       <Link
                         href={ROUTES.settings}
                         prefetch={true}
-                        onClick={() => {
-                          setIsMoreMenuOpen(false);
-                          setActiveNav('Settings');
-                        }}
+                        onClick={() => setIsMoreMenuOpen(false)}
                         className={`flex items-center space-x-3 px-4 py-3 hover:bg-white/5 transition-colors border-t border-white/10 ${
                           getActiveNav(ROUTES.settings) ? 'bg-white/10 text-white' : 'text-white'
                         }`}
@@ -431,13 +429,16 @@ export default function Sidebar() {
                 prefetch={(item as { prefetch?: boolean }).prefetch !== false}
                 onMouseEnter={isProfileNav && hasProfile ? () => router.prefetch(profileHref) : undefined}
                 onFocus={isProfileNav && hasProfile ? () => router.prefetch(profileHref) : undefined}
-                onClick={() => setActiveNav(item.name)}
+                onClick={(event) => {
+                  if (isProfileNav && !hasProfile) event.preventDefault();
+                }}
                 className={`flex flex-col items-center justify-center flex-1 h-full transition-colors min-w-0 ${
                   isActive
                     ? 'text-white'
                     : 'text-gray-400'
                 }`}
                 aria-current={isActive ? 'page' : undefined}
+                aria-disabled={isProfileNav && !hasProfile ? true : undefined}
               >
                 <Icon className="w-5 h-5 mb-1 shrink-0" />
                 <span className="text-[10px] font-medium truncate px-1">{item.name}</span>

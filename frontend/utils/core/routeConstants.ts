@@ -14,7 +14,7 @@ export const RESERVED_ROUTES = new Set<string>([
   'bookmarks',
   'cookies',
   'events',
-  'home',
+  'discussions',
   'labs',
   'onboarding',
   'plans',
@@ -60,7 +60,7 @@ export const RESERVED_ROUTES = new Set<string>([
  * Middleware uses this to decide when to redirect anonymous users.
  */
 export const AUTH_PROTECTED_ROUTES = new Set<string>([
-  'home',
+  'discussions',
   'predictions',
   'submit-prediction',
   'analytics',

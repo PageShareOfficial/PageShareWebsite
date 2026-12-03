@@ -4,7 +4,7 @@
  */
 export const ROBOTS_DISALLOWED_PATHS = [
   '/api/',
-  '/home',
+  '/discussions',
   '/onboarding',
   '/bookmarks',
   '/watchlist',

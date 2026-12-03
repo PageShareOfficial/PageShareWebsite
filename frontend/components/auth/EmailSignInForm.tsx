@@ -14,7 +14,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getErrorMessage } from '@/utils/error/getErrorMessage';
 import { resolvePostAuthPath } from '@/utils/auth/postAuthRedirect';
 import { toFriendlySignInError } from '@/utils/auth/signInErrors';
-import { ROUTES } from '@/constants/routes';
+import { ROUTES, signedInLandingPath } from '@/constants/routes';
 
 const signInSchema = z.object({
   email: z.string().email('Enter a valid email'),
@@ -66,7 +66,7 @@ export default function EmailSignInForm({
         });
         router.replace(destination);
       } else {
-        router.replace(ROUTES.home);
+        router.replace(signedInLandingPath());
       }
     } catch (err) {
       onError?.(toFriendlySignInError(getErrorMessage(err, 'Sign in failed')));

@@ -41,7 +41,7 @@ describe('resolvePostAuthPath', () => {
 
   it('sends onboarded users home and new users to onboarding', async () => {
     api.apiGet.mockResolvedValueOnce(ONBOARDED_USER);
-    await expect(resolvePostAuthPath(TOKEN)).resolves.toBe(ROUTES.home);
+    await expect(resolvePostAuthPath(TOKEN)).resolves.toBe(ROUTES.predictions);
 
     api.apiGet.mockResolvedValueOnce(NEW_USER);
     await expect(resolvePostAuthPath(TOKEN)).resolves.toBe(ROUTES.onboarding);
@@ -56,7 +56,7 @@ describe('resolvePostAuthPath', () => {
     expect(api.apiGet).toHaveBeenCalledWith('/users/me', TOKEN);
 
     releaseSessionStart();
-    await expect(pending).resolves.toBe(ROUTES.home);
+    await expect(pending).resolves.toBe(ROUTES.predictions);
     expect(api.apiPost).toHaveBeenCalledWith('/session/start', {}, TOKEN);
   });
 
@@ -70,7 +70,7 @@ describe('resolvePostAuthPath', () => {
     api.apiPost.mockRejectedValue(new Error('down'));
     api.apiGet.mockResolvedValue(ONBOARDED_USER);
     await expect(resolvePostAuthPath(TOKEN, { recordSessionStart: true })).resolves.toBe(
-      ROUTES.home
+      ROUTES.predictions
     );
   });
 
