@@ -40,11 +40,11 @@ export function usePredictionsView(): {
 export function usePredictionsPageHeader() {
   const { variant } = usePredictionsView();
 
-  if (variant === 'analyst') {
-    return { title: 'Dashboard', showLeaderboardIcon: false, showSubmit: true, submitAsLink: true };
-  }
   if (variant === 'investor') {
     return { title: 'Dashboard', showLeaderboardIcon: false, showSubmit: false, submitAsLink: false };
   }
-  return { title: 'Leaderboard', showLeaderboardIcon: true, showSubmit: true, submitAsLink: false };
+  if (variant === 'analyst') {
+    return { title: 'Dashboard', showLeaderboardIcon: false, showSubmit: true, submitAsLink: true };
+  }
+  return { title: 'Leaderboard', showLeaderboardIcon: true, showSubmit: true, submitAsLink: true };
 }

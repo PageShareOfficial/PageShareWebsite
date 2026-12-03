@@ -1,5 +1,3 @@
-import { ChevronUp } from '@/constants/icons';
-
 interface LeaderboardFooterProps {
   hasMore?: boolean;
   isLoadingMore?: boolean;
@@ -27,10 +25,9 @@ export default function LeaderboardFooter({
           </button>
         </div>
       ) : null}
-      <div className="flex items-center gap-1 px-3 py-2.5 text-xs text-gray-500">
-        <ChevronUp className="h-3.5 w-3.5" aria-hidden />
-        Leaderboard is for visibility to Investors. Rankings reflect performance over the last 30 days.
-      </div>
+      <p className="px-3 py-2.5 text-xs text-gray-500">
+        Ranked by net return over the last 30 days.
+      </p>
     </div>
   );
 }

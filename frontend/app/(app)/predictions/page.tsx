@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { ROUTES } from '@/constants/routes';
 import { Plus, MdLeaderboard } from '@/constants/icons';
@@ -8,12 +7,10 @@ import Topbar from '@/components/app/layout/Topbar';
 import NetworkStatsCollapsible from '@/components/app/layout/NetworkStatsCollapsible';
 import Loading from '@/components/app/common/Loading';
 import PredictionsDashboard from '@/components/app/predictions/PredictionsDashboard';
-import PredictionSubmitUpgradeModal from '@/components/app/modals/PredictionSubmitUpgradeModal';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePredictionsPageHeader } from '@/hooks/predictions/usePredictionsView';
 
 export default function PredictionsPage() {
-  const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
   const { loading: authLoading } = useAuth();
   const header = usePredictionsPageHeader();
 
@@ -46,31 +43,16 @@ export default function PredictionsPage() {
                 {header.title}
               </h1>
             </div>
-            {header.showSubmit &&
-              (header.submitAsLink ? (
-                <Link href={ROUTES.submitPrediction} prefetch className={submitButtonClass}>
-                  <Plus className="w-4 h-4" aria-hidden />
-                  Submit
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setIsUpgradeModalOpen(true)}
-                  className={submitButtonClass}
-                >
-                  <Plus className="w-4 h-4" aria-hidden />
-                  Submit
-                </button>
-              ))}
+            {header.showSubmit && (
+              <Link href={ROUTES.submitPrediction} prefetch className={submitButtonClass}>
+                <Plus className="w-4 h-4" aria-hidden />
+                Submit
+              </Link>
+            )}
           </header>
           <PredictionsDashboard />
         </div>
       </div>
-
-      <PredictionSubmitUpgradeModal
-        isOpen={isUpgradeModalOpen}
-        onClose={() => setIsUpgradeModalOpen(false)}
-      />
     </>
   );
 }

@@ -18,7 +18,7 @@ interface LeaderboardDesktopTableProps {
   entries: LeaderboardEntry[];
   showAnalytics: boolean;
   showSaveAnalyst: boolean;
-  analyticsRequiresUpgrade: boolean;
+  analyticsOpensOwnPage: boolean;
   onAnalyticsUpgradeRequired: () => void;
   maskIdentity?: boolean;
   viewerHandle?: string | null;
@@ -28,7 +28,7 @@ export default function LeaderboardDesktopTable({
   entries,
   showAnalytics,
   showSaveAnalyst,
-  analyticsRequiresUpgrade,
+  analyticsOpensOwnPage,
   onAnalyticsUpgradeRequired,
   maskIdentity = false,
   viewerHandle = null,
@@ -131,7 +131,8 @@ export default function LeaderboardDesktopTable({
                     entry={entry}
                     showAnalytics={showAnalytics}
                     showSaveAnalyst={showSaveAnalyst}
-                    analyticsRequiresUpgrade={analyticsRequiresUpgrade}
+                    analyticsOpensOwnPage={analyticsOpensOwnPage}
+                    isOwnRow={isOwnRow}
                     onAnalyticsUpgradeRequired={onAnalyticsUpgradeRequired}
                     maskIdentity={maskThisRow}
                     layout="desktop"

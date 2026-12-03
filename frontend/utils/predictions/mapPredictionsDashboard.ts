@@ -1,8 +1,9 @@
-import type { PlanId } from '@/types/billing';
 import type {
   MyPredictionAnalyticsSummary,
   PredictionLeaderboardEntry,
-} from '@/lib/api/predictionApi';import type { AnalystScoreSummary, LeaderboardEntry } from '@/types/predictions';
+} from '@/lib/api/predictionApi';
+import type { AnalystScoreSummary, LeaderboardEntry } from '@/types/predictions';
+import { parseSubscriptionPlanId } from '@/utils/user/mapApiAuthor';
 
 export function mapLeaderboardEntry(
   entry: PredictionLeaderboardEntry
@@ -19,7 +20,7 @@ export function mapLeaderboardEntry(
     verifiedCount: entry.wins,
     pendingCount: entry.pending_count ?? 0,
     avatar: entry.profile_picture_url?.trim() ?? '',
-    subscriptionPlanId: (entry.subscription_plan_id as PlanId | undefined) ?? 'analyst',
+    subscriptionPlanId: parseSubscriptionPlanId(entry.subscription_plan_id),
     avatarInitials: entry.avatar_initials?.trim() || undefined,
   };
 }

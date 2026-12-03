@@ -6,7 +6,8 @@ export interface PredictionsDashboardFlags {
   showLeaderboardHeading: boolean;
   showLeaderboardAnalytics: boolean;
   showLeaderboardSaveAnalyst: boolean;
-  analyticsRequiresUpgrade: boolean;
+  /** Free users and analysts open their own scorecard, not another person's. */
+  analyticsOpensOwnPage: boolean;
   maskLeaderboardIdentity: boolean;
 }
 
@@ -14,12 +15,12 @@ export function usePredictionsDashboardFlags(
   variant: PredictionsViewVariant
 ): PredictionsDashboardFlags {
   return {
-    showAnalystStats: variant === 'analyst',
+    showAnalystStats: variant !== 'investor',
     showSavedAnalysts: variant === 'investor',
     showLeaderboardHeading: variant !== 'free',
-    showLeaderboardAnalytics: variant === 'investor' || variant === 'free',
+    showLeaderboardAnalytics: true,
     showLeaderboardSaveAnalyst: variant === 'investor',
-    analyticsRequiresUpgrade: variant === 'free',
+    analyticsOpensOwnPage: variant !== 'investor',
     maskLeaderboardIdentity: variant === 'free' || variant === 'analyst',
   };
 }

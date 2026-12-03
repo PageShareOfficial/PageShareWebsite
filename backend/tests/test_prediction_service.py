@@ -54,10 +54,6 @@ def test_create_prediction_overwrites_client_entry_with_coinbase():
 
     with (
         patch(
-            "app.services.prediction_service.is_analyst_user",
-            return_value=True,
-        ),
-        patch(
             "app.services.prediction_service.count_predictions_submitted_today",
             return_value=0,
         ),

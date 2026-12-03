@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import PredictionSubmitUpgradeModal from '@/components/app/modals/PredictionSubmitUpgradeModal';
 import ViewAnalystAnalyticsUpgradeModal from '@/components/app/modals/ViewAnalystAnalyticsUpgradeModal';
 import ErrorState from '@/components/app/common/ErrorState';
 import { ArrowLeft } from '@/constants/icons';
@@ -60,12 +59,7 @@ export default function AnalyticsAccessGate({
   if (accessState === 'forbidden') {
     return (
       <>
-        {isOwnAnalytics ? (
-          <PredictionSubmitUpgradeModal
-            isOpen={showUpgradeModal}
-            onClose={handleCloseUpgrade}
-          />
-        ) : (
+        {!isOwnAnalytics && (
           <ViewAnalystAnalyticsUpgradeModal
             isOpen={showUpgradeModal}
             onClose={handleCloseUpgrade}
@@ -74,7 +68,7 @@ export default function AnalyticsAccessGate({
         <div className="flex min-h-[50vh] items-center justify-center px-4">
           <p className="text-sm text-gray-400">
             {isOwnAnalytics
-              ? 'Analyst subscription required to view analytics.'
+              ? 'Unable to load your analytics.'
               : 'Unlock who these analysts are to view performance.'}
           </p>
         </div>
