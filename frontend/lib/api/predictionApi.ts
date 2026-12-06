@@ -198,6 +198,7 @@ export interface MyPredictionAnalyticsSummary {
   losses: number;
   win_rate_percent?: number | null;
   rank?: number | null;
+  resolved_count_30d?: number;
 }
 
 export async function getMyPredictionAnalytics(
@@ -228,6 +229,7 @@ export interface PredictionLeaderboardEntry {
   subscription_plan_id?: string | null;
   avatar_initials?: string | null;
   net_rr_30d: number;
+  net_pnl_percent_30d?: number | null;
   win_rate_percent?: number | null;
   predictions_count: number;
   wins: number;

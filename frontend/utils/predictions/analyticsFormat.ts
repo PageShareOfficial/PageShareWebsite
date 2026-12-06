@@ -20,7 +20,7 @@ export function formatPercent(value: number | null | undefined): string {
 }
 
 export function formatSignedPercent(value: number | null | undefined): string {
-  if (value == null) return '—';
+  if (value == null) return ' - ';
   const rounded = Math.round(value * 100) / 100;
   const prefix = rounded > 0 ? '+' : '';
   return `${prefix}${rounded}%`;

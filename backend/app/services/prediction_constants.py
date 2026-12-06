@@ -47,3 +47,5 @@ RESOLVED_STATUSES = frozenset(
 # --- Analytics dashboard ---
 ANALYTICS_LOOKBACK_DAYS = 30
 ANALYTICS_TOP_ASSETS_LIMIT = 5
+# Settled calls inside the lookback window required before a public rank.
+MIN_LEADERBOARD_RESOLVED_30D = 5

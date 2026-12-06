@@ -75,6 +75,9 @@ export default function PredictionsDashboard() {
           analyticsOpensOwnPage={flags.analyticsOpensOwnPage}
           maskIdentity={flags.maskLeaderboardIdentity}
           viewerHandle={backendUser?.username}
+          settledCount={
+            showOwnStats ? analystScore?.resolvedCount30d : null
+          }
           hasMore={hasMoreLeaderboard}
           isLoadingMore={isLeaderboardLoadingMore}
           onLoadMore={() => void loadMoreLeaderboard()}

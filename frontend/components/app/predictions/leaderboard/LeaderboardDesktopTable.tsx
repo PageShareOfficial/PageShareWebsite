@@ -12,7 +12,14 @@ import LeaderboardRankDisplay from '@/components/app/predictions/leaderboard/Lea
 import LeaderboardTraderLink from '@/components/app/predictions/leaderboard/LeaderboardTraderLink';
 import LeaderboardYouBadge from '@/components/app/predictions/leaderboard/LeaderboardYouBadge';
 import type { LeaderboardEntry } from '@/types/predictions';
+import { formatSignedPercent } from '@/utils/predictions/analyticsFormat';
+import LeaderboardTableHead from '@/components/app/predictions/leaderboard/LeaderboardTableHead';
 import { leaderboardDesktopWinRateColClass } from '@/components/app/predictions/leaderboard/leaderboardTableConstants';
+
+function pnlTextClass(value: number | null): string {
+  if (value == null || value === 0) return 'text-gray-400';
+  return value > 0 ? 'text-emerald-400' : 'text-red-400';
+}
 
 interface LeaderboardDesktopTableProps {
   entries: LeaderboardEntry[];
@@ -34,7 +41,7 @@ export default function LeaderboardDesktopTable({
   viewerHandle = null,
 }: LeaderboardDesktopTableProps) {
   return (
-    <div className="hidden overflow-visible px-2 py-4 lg:block">
+    <div className="hidden overflow-visible px-2 py-2 lg:block">
       <table className="w-full border-separate border-spacing-y-4 text-left text-sm">
         <colgroup>
           <col className="w-14" />
@@ -42,26 +49,10 @@ export default function LeaderboardDesktopTable({
           <col className="w-[11%]" />
           <col className="w-[11%]" />
           <col className="w-[11%]" />
+          <col className="w-[11%]" />
           <col className={leaderboardDesktopWinRateColClass(showAnalytics, showSaveAnalyst)} />
         </colgroup>
-        <thead>
-          <tr className="border-b border-white/10 bg-white/4 text-xs uppercase tracking-wide text-gray-400">
-            <th className="px-2 py-3 font-medium">Rank</th>
-            <th className="px-2 py-3 font-medium">Analyst</th>
-            <th className="whitespace-nowrap px-2 py-3 text-right font-medium tabular-nums tracking-normal">
-              Predictions
-            </th>
-            <th className="whitespace-nowrap px-2 py-3 text-right font-medium tabular-nums tracking-normal">
-              Correct
-            </th>
-            <th className="whitespace-nowrap px-2 py-3 text-right font-medium tabular-nums tracking-normal">
-              Pending
-            </th>
-            <th className="whitespace-nowrap px-2 py-3 text-right font-medium tabular-nums tracking-normal">
-              Win rate
-            </th>
-          </tr>
-        </thead>
+        <LeaderboardTableHead />
         <tbody>
           {entries.map((entry) => {
             const { isOwnRow, maskThisRow, identity } = getLeaderboardRowPresentation(
@@ -122,6 +113,12 @@ export default function LeaderboardDesktopTable({
                   className={`border-y-2 bg-black/65 px-2 py-3 text-right tabular-nums text-gray-400 ${rowClass}`}
                 >
                   {entry.pendingCount}
+                </td>
+                <td
+                  style={podiumBorderStyle}
+                  className={`border-y-2 bg-black/65 px-2 py-3 text-right tabular-nums ${pnlTextClass(entry.netPnlPercent30d)} ${rowClass}`}
+                >
+                  {formatSignedPercent(entry.netPnlPercent30d)}
                 </td>
                 <td
                   style={podiumBorderStyle}

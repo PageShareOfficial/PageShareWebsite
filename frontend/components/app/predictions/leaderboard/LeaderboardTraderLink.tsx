@@ -21,7 +21,7 @@ export default function LeaderboardTraderLink({
   return (
     <div className={`min-w-0 text-left ${className}`.trim()}>
       <div className="flex min-w-0 items-center gap-1.5">
-        <span className="min-w-0 flex-1 truncate font-medium text-white">
+        <span className="min-w-0 truncate font-medium text-white">
           {identity.displayName}
         </span>
         <AuthorBadges

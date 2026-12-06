@@ -26,7 +26,7 @@ export default function LeaderboardFooter({
         </div>
       ) : null}
       <p className="px-3 py-2.5 text-xs text-gray-500">
-        Ranked by net return over the last 30 days.
+        Ranked by Net RR over the last 30 days.
       </p>
     </div>
   );
