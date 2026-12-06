@@ -7,8 +7,6 @@ import type { NetworkStats } from '@/lib/api/networkApi';
 interface NetworkStatsCardsProps {
   stats: NetworkStats;
   loading: boolean;
-  onOpenPlans: () => void;
-  ctaDisabled?: boolean;
   className?: string;
   /** Side-by-side cards from the `sm` breakpoint (mobile/tablet strip). */
   rowOnTablet?: boolean;
@@ -24,8 +22,6 @@ function resolveLayoutClass(rowOnTablet: boolean): string {
 export default function NetworkStatsCards({
   stats,
   loading,
-  onOpenPlans,
-  ctaDisabled = false,
   className = '',
   rowOnTablet = false,
 }: NetworkStatsCardsProps) {
@@ -42,9 +38,6 @@ export default function NetworkStatsCards({
           href={card.href}
           accentClass={card.accentClass}
           borderClass={card.borderClass}
-          ctaLabel={card.ctaLabel}
-          onCta={onOpenPlans}
-          ctaDisabled={ctaDisabled}
           loading={loading}
           className={rowOnTablet ? 'sm:flex-1' : undefined}
         />

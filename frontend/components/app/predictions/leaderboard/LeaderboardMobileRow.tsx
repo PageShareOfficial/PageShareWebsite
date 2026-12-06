@@ -12,6 +12,7 @@ import LeaderboardRankDisplay from '@/components/app/predictions/leaderboard/Lea
 import LeaderboardTraderLink from '@/components/app/predictions/leaderboard/LeaderboardTraderLink';
 import LeaderboardYouBadge from '@/components/app/predictions/leaderboard/LeaderboardYouBadge';
 import type { LeaderboardEntry } from '@/types/predictions';
+import { formatSignedPercent } from '@/utils/predictions/analyticsFormat';
 
 interface LeaderboardMobileRowProps {
   entry: LeaderboardEntry;
@@ -23,7 +24,7 @@ interface LeaderboardMobileRowProps {
   viewerHandle?: string | null;
 }
 
-function StatBox({ label, value }: { label: string; value: number }) {
+function StatBox({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-white/10 bg-white/3 px-2.5 py-2 text-xs">
       <div className="text-gray-500">{label}</div>
@@ -84,10 +85,11 @@ export default function LeaderboardMobileRow({
         />
       </div>
 
-      <div className="mt-3 grid grid-cols-3 gap-2">
-        <StatBox label="Predictions" value={entry.predictionsCount} />
-        <StatBox label="Correct" value={entry.verifiedCount} />
-        <StatBox label="Pending" value={entry.pendingCount} />
+      <div className="mt-3 grid grid-cols-4 gap-2">
+        <StatBox label="T" value={String(entry.predictionsCount)} />
+        <StatBox label="W" value={String(entry.verifiedCount)} />
+        <StatBox label="P" value={String(entry.pendingCount)} />
+        <StatBox label="PnL" value={formatSignedPercent(entry.netPnlPercent30d)} />
       </div>
     </div>
   );

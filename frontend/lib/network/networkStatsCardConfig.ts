@@ -10,7 +10,6 @@ export type NetworkStatsCardDefinition = {
   href: string;
   accentClass: string;
   borderClass: string;
-  ctaLabel: string;
 };
 
 export function investorCountLabel(savingInvestors: number): string {
@@ -28,7 +27,6 @@ export function buildAnalystNetworkCard(stats: NetworkStats): NetworkStatsCardDe
     href: ROUTES.predictions,
     accentClass: 'text-blue-400',
     borderClass: 'border-blue-500/30',
-    ctaLabel: 'Submit a Prediction',
   };
 }
 
@@ -42,7 +40,6 @@ export function buildInvestorNetworkCard(stats: NetworkStats): NetworkStatsCardD
     href: ROUTES.myAnalysts,
     accentClass: 'text-emerald-400',
     borderClass: 'border-emerald-500/30',
-    ctaLabel: 'View Analytics',
   };
 }
 

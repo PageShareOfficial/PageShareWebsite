@@ -4,6 +4,8 @@ import AvatarWithFallback from '@/components/app/common/AvatarWithFallback';
 import AuthorBadges from '@/components/app/common/AuthorBadges';
 import SaveAnalystButton from '@/components/app/predictions/SaveAnalystButton';
 import LeaderboardRankDisplay from '@/components/app/predictions/leaderboard/LeaderboardRankDisplay';
+import SettledRankProgress from '@/components/app/predictions/SettledRankProgress';
+import { needsSettledCallsToRank } from '@/utils/predictions/leaderboardEligibility';
 import type { PredictionAnalyticsDashboard } from '@/lib/api/predictionApi';
 import {
   buildRankAriaLabel,
@@ -69,6 +71,9 @@ export default function AnalyticsDashboardHero({
   const rankTotal = dashboard.rank_total;
   const rankTotalLabel = buildRankTotalLabel(rankTotal);
   const showRank = rank != null && rank > 0;
+  const showSettledProgress =
+    isOwnAnalytics &&
+    needsSettledCallsToRank(dashboard.recent_30d.resolved_count);
 
   const savedAnalyst = {
     id: subject.id,
@@ -105,10 +110,22 @@ export default function AnalyticsDashboardHero({
             <p className="mt-2 text-sm text-gray-500">
               {formatJoinedDate(subject.joined_at)}
             </p>
+            {showSettledProgress ? (
+              <div className="mt-3 sm:hidden">
+                <SettledRankProgress
+                  settledCount={dashboard.recent_30d.resolved_count}
+                />
+              </div>
+            ) : null}
           </div>
         </div>
         <div className="hidden shrink-0 items-start gap-4 sm:flex sm:flex-col sm:items-end">
-          {showRank ? (
+          {showSettledProgress ? (
+            <SettledRankProgress
+              settledCount={dashboard.recent_30d.resolved_count}
+            />
+          ) : null}
+          {showRank && !showSettledProgress ? (
             <RankBlock
               rank={rank}
               rankTotal={rankTotal}

@@ -16,12 +16,7 @@ export default function RightRail() {
   return (
     <aside className="hidden lg:flex flex-col w-[350px] sticky top-0 h-screen pt-6 overflow-y-auto">
       <div className="flex flex-col gap-4 pb-6">
-        <NetworkStatsCards
-          stats={stats}
-          loading={loading}
-          onOpenPlans={openPremiumPlans}
-          ctaDisabled={!isOnline}
-        />
+        <NetworkStatsCards stats={stats} loading={loading} />
 
         <RightRailPremiumCard
           isLoading={isSubscriptionLoading}

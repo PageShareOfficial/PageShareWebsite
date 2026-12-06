@@ -7,7 +7,10 @@ import LeaderboardDesktopTable from '@/components/app/predictions/leaderboard/Le
 import LeaderboardFooter from '@/components/app/predictions/leaderboard/LeaderboardFooter';
 import LeaderboardMobileRow from '@/components/app/predictions/leaderboard/LeaderboardMobileRow';
 import LeaderboardSectionSkeleton from '@/components/app/predictions/leaderboard/LeaderboardSectionSkeleton';
+import LeaderboardSettledTable from '@/components/app/predictions/leaderboard/LeaderboardSettledTable';
+import SettledRankProgress from '@/components/app/predictions/SettledRankProgress';
 import type { LeaderboardEntry } from '@/types/predictions';
+import { needsSettledCallsToRank } from '@/utils/predictions/leaderboardEligibility';
 
 interface LeaderboardSectionProps {
   entries: LeaderboardEntry[];
@@ -17,11 +20,75 @@ interface LeaderboardSectionProps {
   analyticsOpensOwnPage: boolean;
   maskIdentity?: boolean;
   viewerHandle?: string | null;
+  /** Viewer's settled calls in the ranking window. Omitted for investors. */
+  settledCount?: number | null;
   isLoading?: boolean;
   hasMore?: boolean;
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
   loadMoreDisabled?: boolean;
+}
+
+interface RankedLeaderboardProps {
+  entries: LeaderboardEntry[];
+  showAnalytics: boolean;
+  showSaveAnalyst: boolean;
+  analyticsOpensOwnPage: boolean;
+  maskIdentity: boolean;
+  viewerHandle: string | null;
+  hasMore: boolean;
+  isLoadingMore: boolean;
+  onLoadMore?: () => void;
+  loadMoreDisabled: boolean;
+  onAnalyticsUpgradeRequired: () => void;
+}
+
+function RankedLeaderboard({
+  entries,
+  showAnalytics,
+  showSaveAnalyst,
+  analyticsOpensOwnPage,
+  maskIdentity,
+  viewerHandle,
+  hasMore,
+  isLoadingMore,
+  onLoadMore,
+  loadMoreDisabled,
+  onAnalyticsUpgradeRequired,
+}: RankedLeaderboardProps) {
+  return (
+    <>
+      <div className="space-y-4 overflow-visible px-3 py-4 lg:hidden">
+        {entries.map((entry) => (
+          <LeaderboardMobileRow
+            key={`mobile-${entry.handle}`}
+            entry={entry}
+            showAnalytics={showAnalytics}
+            showSaveAnalyst={showSaveAnalyst}
+            analyticsOpensOwnPage={analyticsOpensOwnPage}
+            onAnalyticsUpgradeRequired={onAnalyticsUpgradeRequired}
+            maskIdentity={maskIdentity}
+            viewerHandle={viewerHandle}
+          />
+        ))}
+      </div>
+      <LeaderboardDesktopTable
+        entries={entries}
+        showAnalytics={showAnalytics}
+        showSaveAnalyst={showSaveAnalyst}
+        analyticsOpensOwnPage={analyticsOpensOwnPage}
+        onAnalyticsUpgradeRequired={onAnalyticsUpgradeRequired}
+        maskIdentity={maskIdentity}
+        viewerHandle={viewerHandle}
+      />
+      <LeaderboardFooter
+        hasMore={hasMore}
+        isLoadingMore={isLoadingMore}
+        onLoadMore={onLoadMore}
+        loadMoreDisabled={loadMoreDisabled}
+      />
+    </>
+  );
 }
 
 function LeaderboardEmptyState() {
@@ -44,6 +111,7 @@ export default function LeaderboardSection({
   analyticsOpensOwnPage,
   maskIdentity = false,
   viewerHandle = null,
+  settledCount = null,
   isLoading = false,
   hasMore = false,
   isLoadingMore = false,
@@ -52,6 +120,8 @@ export default function LeaderboardSection({
 }: LeaderboardSectionProps) {
   const [isAnalyticsUpgradeOpen, setIsAnalyticsUpgradeOpen] = useState(false);
   const openAnalyticsUpgrade = () => setIsAnalyticsUpgradeOpen(true);
+  const showSettledProgress = needsSettledCallsToRank(settledCount);
+  const showSettledTable = showSettledProgress && !isLoading && entries.length === 0;
 
   return (
     <div className="space-y-3">
@@ -65,43 +135,31 @@ export default function LeaderboardSection({
       )}
 
       <div className="overflow-visible rounded-xl border border-white/10">
+        {showSettledProgress && !showSettledTable ? (
+          <div className="border-b border-white/10 px-3 py-3">
+            <SettledRankProgress settledCount={settledCount ?? 0} />
+          </div>
+        ) : null}
         {isLoading ? (
           <LeaderboardSectionSkeleton />
+        ) : showSettledTable ? (
+          <LeaderboardSettledTable settledCount={settledCount ?? 0} />
         ) : entries.length === 0 ? (
           <LeaderboardEmptyState />
         ) : (
-          <>
-            <div className="space-y-4 overflow-visible px-3 py-4 lg:hidden">
-              {entries.map((entry) => (
-                <LeaderboardMobileRow
-                  key={`mobile-${entry.handle}`}
-                  entry={entry}
-                  showAnalytics={showAnalytics}
-                  showSaveAnalyst={showSaveAnalyst}
-                  analyticsOpensOwnPage={analyticsOpensOwnPage}
-                  onAnalyticsUpgradeRequired={openAnalyticsUpgrade}
-                  maskIdentity={maskIdentity}
-                  viewerHandle={viewerHandle}
-                />
-              ))}
-            </div>
-
-            <LeaderboardDesktopTable
-              entries={entries}
-              showAnalytics={showAnalytics}
-              showSaveAnalyst={showSaveAnalyst}
-              analyticsOpensOwnPage={analyticsOpensOwnPage}
-              onAnalyticsUpgradeRequired={openAnalyticsUpgrade}
-              maskIdentity={maskIdentity}
-              viewerHandle={viewerHandle}
-            />
-            <LeaderboardFooter
-              hasMore={hasMore && !isLoading}
-              isLoadingMore={isLoadingMore}
-              onLoadMore={onLoadMore}
-              loadMoreDisabled={loadMoreDisabled}
-            />
-          </>
+          <RankedLeaderboard
+            entries={entries}
+            showAnalytics={showAnalytics}
+            showSaveAnalyst={showSaveAnalyst}
+            analyticsOpensOwnPage={analyticsOpensOwnPage}
+            maskIdentity={maskIdentity}
+            viewerHandle={viewerHandle}
+            hasMore={hasMore && !isLoading}
+            isLoadingMore={isLoadingMore}
+            onLoadMore={onLoadMore}
+            loadMoreDisabled={loadMoreDisabled}
+            onAnalyticsUpgradeRequired={openAnalyticsUpgrade}
+          />
         )}
       </div>
       <ViewAnalystAnalyticsUpgradeModal

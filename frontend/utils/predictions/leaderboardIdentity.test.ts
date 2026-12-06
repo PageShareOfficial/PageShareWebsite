@@ -16,6 +16,7 @@ const SAMPLE_ENTRY: LeaderboardEntry = {
   predictionsCount: 10,
   verifiedCount: 7,
   pendingCount: 2,
+  netPnlPercent30d: 4.5,
   avatar: 'https://example.com/maya.png',
   avatarInitials: 'MC',
 };

@@ -17,6 +17,7 @@ from app.services.user_service import get_user_by_username
 from app.services.billing_constants import PLAN_ID_ANALYST
 from app.services.prediction_constants import (
     ANALYTICS_LOOKBACK_DAYS,
+    MIN_LEADERBOARD_RESOLVED_30D,
     ANALYTICS_TOP_ASSETS_LIMIT,
     OUTCOME_LOSS,
     OUTCOME_WIN,
@@ -147,45 +148,76 @@ def _analyst_user_ids(db: Session) -> set[UUID]:
     return _active_analyst_subscriber_ids(db) | _prediction_author_ids(db)
 
 
-def compute_leaderboard_rank(
-    db: Session, analyst_id: UUID, *, now: Optional[datetime] = None
-) -> tuple[Optional[int], int, float]:
-    """Return (rank by Net RR 30d, analyst cohort size, subject Net RR 30d)."""
-    now = now or datetime.now(timezone.utc)
-    since = now - timedelta(days=ANALYTICS_LOOKBACK_DAYS)
-    analyst_ids = _analyst_user_ids(db)
-    rank_total = len(analyst_ids)
-    if rank_total == 0:
-        return None, 0, 0.0
-
-    rows = (
-        db.query(Prediction)
-        .filter(
-            Prediction.resolved_at.isnot(None),
-            Prediction.resolved_at >= since,
-            Prediction.outcome.in_(tuple(RESOLVED_OUTCOMES)),
-            Prediction.status != PREDICTION_STATUS_INVALID,
-        )
-        .all()
+def _settled_window_filters(since: datetime):
+    """Settled, non-invalid predictions resolved on or after ``since``."""
+    return (
+        Prediction.resolved_at.isnot(None),
+        Prediction.resolved_at >= since,
+        Prediction.outcome.in_(tuple(RESOLVED_OUTCOMES)),
+        Prediction.status != PREDICTION_STATUS_INVALID,
     )
 
-    net_by_user: dict[UUID, float] = {uid: 0.0 for uid in analyst_ids}
+
+def _ids_meeting_leaderboard_minimum(
+    candidate_ids: set[UUID],
+    resolved_counts: dict[UUID, int],
+) -> set[UUID]:
+    """Candidates with enough settled calls in the ranking window."""
+    return {
+        user_id
+        for user_id in candidate_ids
+        if resolved_counts.get(user_id, 0) >= MIN_LEADERBOARD_RESOLVED_30D
+    }
+
+
+def _accumulate_resolved_window(
+    rows: list[Prediction], analyst_ids: set[UUID]
+) -> tuple[dict[UUID, float], dict[UUID, int]]:
+    """Net RR and settled-call counts for candidates inside an already filtered window."""
+    net_by_user = {uid: 0.0 for uid in analyst_ids}
+    resolved_counts = {uid: 0 for uid in analyst_ids}
     for row in rows:
         if row.user_id not in net_by_user:
             continue
         net_by_user[row.user_id] += net_rr_contribution(
             row.outcome, _prediction_setup_rr(row)
         )
+        resolved_counts[row.user_id] += 1
+    return net_by_user, resolved_counts
 
+
+def _subject_leaderboard_rank(
+    analyst_id: UUID,
+    analyst_ids: set[UUID],
+    net_by_user: dict[UUID, float],
+    resolved_counts: dict[UUID, int],
+) -> tuple[Optional[int], int, float]:
+    ranked_ids = _ids_meeting_leaderboard_minimum(analyst_ids, resolved_counts)
     subject_net = round(net_by_user.get(analyst_id, 0.0), 2)
     ranked = sorted(
-        ((uid, round(net, 2)) for uid, net in net_by_user.items()),
+        ((uid, round(net_by_user[uid], 2)) for uid in ranked_ids),
         key=lambda item: item[1],
         reverse=True,
     )
     rank_map = {uid: index + 1 for index, (uid, _) in enumerate(ranked)}
-    subject_rank = rank_map.get(analyst_id)
-    return subject_rank, rank_total, subject_net
+    return rank_map.get(analyst_id), len(ranked_ids), subject_net
+
+
+def compute_leaderboard_rank(
+    db: Session, analyst_id: UUID, *, now: Optional[datetime] = None
+) -> tuple[Optional[int], int, float]:
+    """Return (rank by Net RR 30d, ranked cohort size, subject Net RR 30d)."""
+    now = now or datetime.now(timezone.utc)
+    since = now - timedelta(days=ANALYTICS_LOOKBACK_DAYS)
+    analyst_ids = _analyst_user_ids(db)
+    if not analyst_ids:
+        return None, 0, 0.0
+
+    rows = db.query(Prediction).filter(*_settled_window_filters(since)).all()
+    net_by_user, resolved_counts = _accumulate_resolved_window(rows, analyst_ids)
+    return _subject_leaderboard_rank(
+        analyst_id, analyst_ids, net_by_user, resolved_counts
+    )
 
 
 def build_analytics_dashboard(
@@ -431,20 +463,28 @@ class PredictionAnalyticsSummary:
     losses: int
     win_rate_percent: Optional[float]
     rank: Optional[int]
+    resolved_count_30d: int
+
+
+def _summary_from_dashboard(
+    dashboard: PredictionAnalyticsDashboard,
+) -> PredictionAnalyticsSummary:
+    life = dashboard.lifetime
+    return PredictionAnalyticsSummary(
+        total_predictions=life.total_predictions,
+        wins=life.wins,
+        losses=life.losses,
+        win_rate_percent=life.win_rate_percent,
+        rank=dashboard.rank,
+        resolved_count_30d=dashboard.recent_30d.resolved_count,
+    )
 
 
 def get_own_analytics(
     db: Session, viewer_id: UUID
 ) -> tuple[User, PredictionAnalyticsSummary]:
     user, dashboard = get_own_analytics_dashboard(db, viewer_id)
-    life = dashboard.lifetime
-    return user, PredictionAnalyticsSummary(
-        total_predictions=life.total_predictions,
-        wins=life.wins,
-        losses=life.losses,
-        win_rate_percent=life.win_rate_percent,
-        rank=dashboard.rank,
-    )
+    return user, _summary_from_dashboard(dashboard)
 
 
 def get_analyst_analytics_for_investor(
@@ -453,11 +493,4 @@ def get_analyst_analytics_for_investor(
     user, dashboard = get_analyst_dashboard_for_investor(
         db, investor_id, username
     )
-    life = dashboard.lifetime
-    return user, PredictionAnalyticsSummary(
-        total_predictions=life.total_predictions,
-        wins=life.wins,
-        losses=life.losses,
-        win_rate_percent=life.win_rate_percent,
-        rank=dashboard.rank,
-    )
+    return user, _summary_from_dashboard(dashboard)

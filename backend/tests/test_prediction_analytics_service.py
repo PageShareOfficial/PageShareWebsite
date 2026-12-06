@@ -4,8 +4,10 @@ from datetime import datetime, timezone
 from unittest.mock import MagicMock, patch
 from uuid import uuid4
 import pytest
+from app.services.prediction_constants import MIN_LEADERBOARD_RESOLVED_30D
 from app.services.prediction_analytics_service import (
     _analyst_user_ids,
+    _subject_leaderboard_rank,
     AnalyticsLifetimeStats,
     AnalyticsPeriodStats,
     AnalyticsTradingStyle,
@@ -60,6 +62,21 @@ def _sample_dashboard() -> PredictionAnalyticsDashboard:
         ),
     )
 
+def test_subject_rank_stays_unset_below_settled_minimum():
+    subject = uuid4()
+    ranked_peer = uuid4()
+    minimum = MIN_LEADERBOARD_RESOLVED_30D
+    rank, total, net_rr = _subject_leaderboard_rank(
+        subject,
+        {subject, ranked_peer},
+        {subject: 4.0, ranked_peer: 1.0},
+        {subject: minimum - 1, ranked_peer: minimum},
+    )
+    assert rank is None
+    assert total == 1
+    assert net_rr == 4.0
+
+
 def test_leaderboard_cohort_includes_subscribers_and_authors():
     subscriber_id = uuid4()
     author_id = uuid4()
@@ -112,6 +129,7 @@ def test_get_own_analytics_maps_lifetime_summary():
     assert summary.total_predictions == 12
     assert summary.wins == 6
     assert summary.rank == 3
+    assert summary.resolved_count_30d == 4
 
 def test_get_analyst_analytics_for_investor_requires_investor():
     db = MagicMock()

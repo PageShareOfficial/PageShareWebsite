@@ -315,6 +315,7 @@ def prediction_analytics_me_summary(
         losses=summary.losses,
         win_rate_percent=summary.win_rate_percent,
         rank=summary.rank,
+        resolved_count_30d=summary.resolved_count_30d,
     )
 
 @router.get(

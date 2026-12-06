@@ -82,9 +82,10 @@ export default function Feed({
             onSubmit={handlePostSubmit}
             isPosting={isPosting}
           />
-          <NetworkStatsCollapsible placement="tablet" />
         </div>
       )}
+
+      {onNewPost && <NetworkStatsCollapsible />}
 
       {/* Floating Post Button - Mobile Only - Only show if onNewPost is provided */}
       {onNewPost && (

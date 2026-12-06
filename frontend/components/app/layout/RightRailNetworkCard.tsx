@@ -15,9 +15,6 @@ interface RightRailNetworkCardProps {
   href: string;
   accentClass: string;
   borderClass: string;
-  ctaLabel: string;
-  onCta: () => void;
-  ctaDisabled?: boolean;
   loading?: boolean;
   className?: string;
 }
@@ -53,9 +50,6 @@ export default function RightRailNetworkCard({
   href,
   accentClass,
   borderClass,
-  ctaLabel,
-  onCta,
-  ctaDisabled = false,
   loading = false,
   className = '',
 }: RightRailNetworkCardProps) {
@@ -86,14 +80,6 @@ export default function RightRailNetworkCard({
               />
             ))}
       </div>
-      <button
-        type="button"
-        onClick={onCta}
-        disabled={ctaDisabled}
-        className="mt-4 w-full rounded-lg px-4 py-2.5 text-sm font-semibold text-white transition-colors disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed bg-white/10 hover:bg-white/15 border border-white/10"
-      >
-        {ctaLabel}
-      </button>
     </div>
   );
 }
