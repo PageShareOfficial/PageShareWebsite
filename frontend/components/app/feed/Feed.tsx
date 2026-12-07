@@ -9,7 +9,7 @@ import { isPost } from '@/utils/content/postUtils';
 import { useCurrentUser } from '@/hooks/user/useCurrentUser';
 import LoadingState from '../common/LoadingState';
 import ErrorState from '../common/ErrorState';
-import NetworkStatsCollapsible from '@/components/app/layout/NetworkStatsCollapsible';
+import NetworkCollapsible from '@/components/app/layout/NetworkCollapsible';
 interface FeedProps {
   posts: Post[];
   onNewIdeaClick: () => void;
@@ -85,7 +85,7 @@ export default function Feed({
         </div>
       )}
 
-      {onNewPost && <NetworkStatsCollapsible />}
+      {onNewPost && <NetworkCollapsible />}
 
       {/* Floating Post Button - Mobile Only - Only show if onNewPost is provided */}
       {onNewPost && (
