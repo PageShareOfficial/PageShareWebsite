@@ -1,17 +1,17 @@
 'use client';
 
 import { ChevronDown, ChevronUp } from '@/constants/icons';
-import { OUR_NETWORK_SECTION_LABEL } from '@/lib/network/networkStatsCardConfig';
+import { OUR_NETWORK_SECTION_LABEL } from '@/constants/networkPreview';
 
-interface NetworkStatsCollapsibleHeaderProps {
+interface NetworkCollapsibleHeaderProps {
   expanded: boolean;
   onToggle: () => void;
 }
 
-export default function NetworkStatsCollapsibleHeader({
+export default function NetworkCollapsibleHeader({
   expanded,
   onToggle,
-}: NetworkStatsCollapsibleHeaderProps) {
+}: NetworkCollapsibleHeaderProps) {
   const ChevronIcon = expanded ? ChevronUp : ChevronDown;
 
   return (
