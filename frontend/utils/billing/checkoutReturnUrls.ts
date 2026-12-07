@@ -1,3 +1,5 @@
+import { ROUTES } from '@/constants/routes';
+
 const CHECKOUT_SUCCESS_PARAM = 'checkout=success';
 const CHECKOUT_CANCELED_PARAM = 'checkout=canceled';
 
@@ -9,8 +11,8 @@ export function buildCheckoutReturnUrls(): {
     typeof window !== 'undefined' ? window.location.origin : '';
 
   return {
-    success_url: `${origin}/home?${CHECKOUT_SUCCESS_PARAM}`,
-    cancel_url: `${origin}/home?${CHECKOUT_CANCELED_PARAM}`,
+    success_url: `${origin}${ROUTES.predictions}?${CHECKOUT_SUCCESS_PARAM}`,
+    cancel_url: `${origin}${ROUTES.predictions}?${CHECKOUT_CANCELED_PARAM}`,
   };
 }
 

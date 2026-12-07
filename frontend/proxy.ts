@@ -26,7 +26,7 @@ export async function proxy(request: NextRequest) {
 
   const firstSegment = segments[0].toLowerCase();
 
-  // If it's a reserved route (home, settings, etc.), continue; otherwise could be username
+  // Reserved app routes continue; anything else may be a username.
   if (isReservedRoute(firstSegment)) {
     return NextResponse.next();
   }
@@ -45,6 +45,6 @@ export const config = {
      * - public folder files (images, fonts, etc.), except under AUTH_PROTECTED_ROUTES
      *   (kept in sync by proxy.test.ts) so a fake extension cannot bypass sign-in
      */
-    '/((?!_next/static|_next/image|favicon.ico|_next|(?!(?:home|predictions|submit-prediction|analytics|myanalysts|onboarding|settings|bookmarks|watchlist|ticker|admin)(?:/|$)).*\\.(?:ico|png|jpg|jpeg|svg|gif|webp|woff|woff2|ttf|eot|json)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|_next|(?!(?:discussions|predictions|submit-prediction|analytics|myanalysts|onboarding|settings|bookmarks|watchlist|ticker|admin)(?:/|$)).*\\.(?:ico|png|jpg|jpeg|svg|gif|webp|woff|woff2|ttf|eot|json)$).*)',
   ],
 };

@@ -3,6 +3,7 @@ import {
   AUTH_ERROR_CODES,
   ROUTES,
   SETTINGS_DELETE_ACCOUNT_QUERY,
+  signedInLandingPath,
   comingSoonPath,
   followersPath,
   getAnalyticsPath,
@@ -18,8 +19,9 @@ import {
 describe('ROUTES', () => {
   it('exposes the static app paths', () => {
     expect(ROUTES.landing).toBe('/');
-    expect(ROUTES.home).toBe('/home');
+    expect(ROUTES.discussions).toBe('/discussions');
     expect(ROUTES.predictions).toBe('/predictions');
+    expect(signedInLandingPath()).toBe(ROUTES.predictions);
     expect(ROUTES.submitPrediction).toBe('/submit-prediction');
     expect(ROUTES.settings).toBe('/settings');
     expect(ROUTES.billing).toBe('/settings/billing');

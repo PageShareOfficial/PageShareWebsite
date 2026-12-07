@@ -15,7 +15,7 @@ export {
 
 export const ROUTES = {
   landing: '/',
-  home: '/home',
+  discussions: '/discussions',
   predictions: '/predictions',
   submitPrediction: '/submit-prediction',
   settings: '/settings',
@@ -38,6 +38,11 @@ export const ROUTES = {
   /** Shown when sign-in succeeded but the account profile could not be loaded. */
   accountError: '/auth/account-error',
 } as const;
+
+/** Default destination after sign-in; leaderboard lives here. Feed: ROUTES.discussions */
+export function signedInLandingPath() {
+  return ROUTES.predictions;
+}
 
 /** Placeholder pages linked from the landing footer; the coming-soon page shows the name. */
 export type ComingSoonPage =

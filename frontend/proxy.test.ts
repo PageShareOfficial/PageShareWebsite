@@ -13,7 +13,7 @@ describe('proxy matcher', () => {
     }
   );
 
-  it.each(['/', '/home', '/johndoe', '/johndoe/posts/123'])('runs for page %s', (pathname) => {
+  it.each(['/', '/discussions', '/johndoe', '/johndoe/posts/123'])('runs for page %s', (pathname) => {
     expect(matcher.test(pathname)).toBe(true);
   });
 

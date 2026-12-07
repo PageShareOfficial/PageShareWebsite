@@ -19,7 +19,7 @@ describe('canGoBackInApp with the Navigation API', () => {
   });
 
   it('ignores the fallback counter when the API is available', () => {
-    recordPathnameChange('/home');
+    recordPathnameChange('/discussions');
     recordPathnameChange('/alice');
     expect(canGoBackInApp({ canGoBack: false })).toBe(false);
   });
@@ -32,29 +32,29 @@ describe('canGoBackInApp fallback counter', () => {
   });
 
   it('can go back after an in-app navigation', () => {
-    recordPathnameChange('/home');
+    recordPathnameChange('/discussions');
     recordPathnameChange('/alice');
     expect(canGoBackInApp(NO_NAVIGATION_API)).toBe(true);
   });
 
   it('ignores re-renders on the same pathname', () => {
-    recordPathnameChange('/home');
-    recordPathnameChange('/home');
+    recordPathnameChange('/discussions');
+    recordPathnameChange('/discussions');
     expect(canGoBackInApp(NO_NAVIGATION_API)).toBe(false);
   });
 
   it('decrements when the browser navigates back', () => {
-    recordPathnameChange('/home');
+    recordPathnameChange('/discussions');
     recordPathnameChange('/alice');
     recordPopNavigation();
-    recordPathnameChange('/home');
+    recordPathnameChange('/discussions');
     expect(canGoBackInApp(NO_NAVIGATION_API)).toBe(false);
   });
 
   it('never goes below zero', () => {
     recordPathnameChange('/alice');
     recordPopNavigation();
-    recordPathnameChange('/home');
+    recordPathnameChange('/discussions');
     expect(canGoBackInApp(NO_NAVIGATION_API)).toBe(false);
   });
 });

@@ -283,7 +283,7 @@ def prediction_analytics_me(
     db: Session = Depends(get_db),
     current_user: CurrentUser = Depends(get_current_user),
 ):
-    """Analyst-only dashboard for the signed-in user."""
+    """Dashboard for the signed-in user's own predictions."""
     user_id = UUID(current_user.auth_user_id)
     try:
         user, dashboard = get_own_analytics_dashboard(db, user_id)
@@ -299,7 +299,7 @@ def prediction_analytics_me_summary(
     db: Session = Depends(get_db),
     current_user: CurrentUser = Depends(get_current_user),
 ):
-    """Compact analyst stats for the predictions dashboard."""
+    """Compact stats for the signed-in user's predictions dashboard."""
     user_id = UUID(current_user.auth_user_id)
     try:
         user, summary = get_own_analytics(db, user_id)
@@ -315,6 +315,7 @@ def prediction_analytics_me_summary(
         losses=summary.losses,
         win_rate_percent=summary.win_rate_percent,
         rank=summary.rank,
+        resolved_count_30d=summary.resolved_count_30d,
     )
 
 @router.get(
@@ -326,7 +327,7 @@ def prediction_analytics_for_user(
     db: Session = Depends(get_db),
     current_user: CurrentUser = Depends(get_current_user),
 ):
-    """Investor-only dashboard for an analyst profile."""
+    """Investor-only dashboard for another user's predictions."""
     investor_id = UUID(current_user.auth_user_id)
     try:
         user, dashboard = get_analyst_dashboard_for_investor(

@@ -8,7 +8,7 @@ import { AUTH_PROTECTED_ROUTES } from '@/utils/core/routeConstants';
 
 describe('isReservedRoute', () => {
   it('matches reserved segments case-insensitively', () => {
-    expect(isReservedRoute('home')).toBe(true);
+    expect(isReservedRoute('discussions')).toBe(true);
     expect(isReservedRoute('Settings')).toBe(true);
     expect(isReservedRoute('johndoe')).toBe(false);
   });
@@ -41,7 +41,7 @@ describe('isPublicAssetPath', () => {
     }
   );
 
-  it.each(['/', '/home', '/johndoe', '/johndoe/posts/123'])(
+  it.each(['/', '/discussions', '/johndoe', '/johndoe/posts/123'])(
     'does not treat %s as an asset',
     (pathname) => {
       expect(isPublicAssetPath(pathname)).toBe(false);

@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { ROUTES } from '@/constants/routes';
+import { signedInLandingPath } from '@/constants/routes';
 import { canGoBackInApp } from '@/utils/core/navigationHistory';
 
 /**
@@ -10,7 +10,9 @@ import { canGoBackInApp } from '@/utils/core/navigationHistory';
  * Goes back when there is an earlier in-app page; otherwise (shared link, new tab)
  * replaces the current entry with `fallbackPath` so the user never leaves the site.
  */
-export function useSafeBack(fallbackPath: string = ROUTES.home): () => void {
+export function useSafeBack(
+  fallbackPath: string = signedInLandingPath(),
+): () => void {
   const router = useRouter();
 
   return useCallback(() => {

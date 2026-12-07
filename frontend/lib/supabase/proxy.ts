@@ -1,9 +1,30 @@
 import { createServerClient } from '@supabase/ssr';
 import type { CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { ROUTES, signedInLandingPath } from '@/constants/routes';
 import { AUTH_PROTECTED_ROUTES, RESERVED_ROUTES } from '@/utils/core/routeConstants';
 
 type CookieToSet = { name: string; value: string; options?: CookieOptions };
+
+function redirectKeepingCookies(
+  request: NextRequest,
+  response: NextResponse,
+  apply: (url: URL) => void,
+): NextResponse {
+  const url = request.nextUrl.clone();
+  apply(url);
+  const redirectResponse = NextResponse.redirect(url);
+  response.cookies.getAll().forEach((cookie) => {
+    redirectResponse.cookies.set(cookie.name, cookie.value);
+  });
+  return redirectResponse;
+}
+
+function redirectToLanding(request: NextRequest, response: NextResponse): NextResponse {
+  return redirectKeepingCookies(request, response, (url) => {
+    url.pathname = ROUTES.landing;
+  });
+}
 
 /**
  * Creates a Supabase client for use in the Next.js proxy (formerly middleware).
@@ -43,37 +64,21 @@ export async function updateSession(request: NextRequest) {
   const isProtected = AUTH_PROTECTED_ROUTES.has(firstSegment);
 
   if (!user && isProtected) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/';
-    const redirectRes = NextResponse.redirect(url);
-    response.cookies.getAll().forEach((c) =>
-      redirectRes.cookies.set(c.name, c.value)
-    );
-    return redirectRes;
+    return redirectToLanding(request, response);
   }
 
-  // Unauthenticated users may only view a shared post link: /:username/posts/:postId
+  // Shared post links stay public: /:username/posts/:postId
   const isUsernameRoute = segments.length >= 1 && !RESERVED_ROUTES.has(firstSegment);
   const isPostDetailRoute = segments.length === 3 && segments[1]?.toLowerCase() === 'posts';
   if (!user && isUsernameRoute && !isPostDetailRoute) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/';
-    const redirectRes = NextResponse.redirect(url);
-    response.cookies.getAll().forEach((c) =>
-      redirectRes.cookies.set(c.name, c.value)
-    );
-    return redirectRes;
+    return redirectToLanding(request, response);
   }
 
-  if (user && firstSegment === '' && pathname === '/') {
-    const url = request.nextUrl.clone();
-    url.pathname = '/home';
-    url.searchParams.delete('error');
-    const redirectRes = NextResponse.redirect(url);
-    response.cookies.getAll().forEach((c) =>
-      redirectRes.cookies.set(c.name, c.value)
-    );
-    return redirectRes;
+  if (user && firstSegment === '' && pathname === ROUTES.landing) {
+    return redirectKeepingCookies(request, response, (url) => {
+      url.pathname = signedInLandingPath();
+      url.searchParams.delete('error');
+    });
   }
 
   return response;

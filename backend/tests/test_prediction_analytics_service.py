@@ -4,7 +4,10 @@ from datetime import datetime, timezone
 from unittest.mock import MagicMock, patch
 from uuid import uuid4
 import pytest
+from app.services.prediction_constants import MIN_LEADERBOARD_RESOLVED_30D
 from app.services.prediction_analytics_service import (
+    _analyst_user_ids,
+    _subject_leaderboard_rank,
     AnalyticsLifetimeStats,
     AnalyticsPeriodStats,
     AnalyticsTradingStyle,
@@ -12,11 +15,7 @@ from app.services.prediction_analytics_service import (
     get_analyst_analytics_for_investor,
     get_own_analytics,
 )
-from app.services.prediction_service import AnalystRequiredError
-from app.services.saved_analyst_service import (
-    AnalystTargetRequiredError,
-    InvestorRequiredError,
-)
+from app.services.saved_analyst_service import InvestorRequiredError
 
 def _sample_dashboard() -> PredictionAnalyticsDashboard:
     period_start = datetime(2026, 7, 7, tzinfo=timezone.utc)
@@ -63,15 +62,57 @@ def _sample_dashboard() -> PredictionAnalyticsDashboard:
         ),
     )
 
-def test_get_own_analytics_requires_analyst_plan():
+def test_subject_rank_stays_unset_below_settled_minimum():
+    subject = uuid4()
+    ranked_peer = uuid4()
+    minimum = MIN_LEADERBOARD_RESOLVED_30D
+    rank, total, net_rr = _subject_leaderboard_rank(
+        subject,
+        {subject, ranked_peer},
+        {subject: 4.0, ranked_peer: 1.0},
+        {subject: minimum - 1, ranked_peer: minimum},
+    )
+    assert rank is None
+    assert total == 1
+    assert net_rr == 4.0
+
+
+def test_leaderboard_cohort_includes_subscribers_and_authors():
+    subscriber_id = uuid4()
+    author_id = uuid4()
+    entitlement = MagicMock(user_id=subscriber_id)
+    db = MagicMock()
+    entitlement_query = MagicMock()
+    entitlement_query.filter.return_value.all.return_value = [entitlement]
+    author_query = MagicMock()
+    author_query.filter.return_value.distinct.return_value.all.return_value = [
+        (author_id,)
+    ]
+    db.query.side_effect = [entitlement_query, author_query]
+
+    with patch(
+        "app.services.prediction_analytics_service.row_grants_premium",
+        return_value=True,
+    ):
+        ranked_ids = _analyst_user_ids(db)
+
+    assert ranked_ids == {subscriber_id, author_id}
+
+
+def test_get_own_analytics_does_not_require_analyst_plan():
     db = MagicMock()
     user_id = uuid4()
+    user = MagicMock()
+    user.id = user_id
+    db.get.return_value = user
+    dashboard = _sample_dashboard()
     with patch(
-        "app.services.prediction_analytics_service.is_analyst_user",
-        return_value=False,
+        "app.services.prediction_analytics_service.build_analytics_dashboard",
+        return_value=dashboard,
     ):
-        with pytest.raises(AnalystRequiredError):
-            get_own_analytics(db, user_id)
+        found, summary = get_own_analytics(db, user_id)
+    assert found is user
+    assert summary.total_predictions == 12
 
 def test_get_own_analytics_maps_lifetime_summary():
     db = MagicMock()
@@ -81,9 +122,6 @@ def test_get_own_analytics_maps_lifetime_summary():
     db.get.return_value = user
     dashboard = _sample_dashboard()
     with patch(
-        "app.services.prediction_analytics_service.is_analyst_user",
-        return_value=True,
-    ), patch(
         "app.services.prediction_analytics_service.build_analytics_dashboard",
         return_value=dashboard,
     ):
@@ -91,6 +129,7 @@ def test_get_own_analytics_maps_lifetime_summary():
     assert summary.total_predictions == 12
     assert summary.wins == 6
     assert summary.rank == 3
+    assert summary.resolved_count_30d == 4
 
 def test_get_analyst_analytics_for_investor_requires_investor():
     db = MagicMock()
@@ -113,10 +152,11 @@ def test_get_analyst_analytics_for_investor_unknown_user():
         with pytest.raises(LookupError):
             get_analyst_analytics_for_investor(db, uuid4(), "missing")
 
-def test_get_analyst_analytics_for_investor_requires_analyst_target():
+def test_get_analyst_analytics_for_investor_allows_non_subscriber():
     db = MagicMock()
     user = MagicMock()
     user.id = uuid4()
+    dashboard = _sample_dashboard()
     with patch(
         "app.services.prediction_analytics_service.assert_investor_user",
         return_value=None,
@@ -124,8 +164,9 @@ def test_get_analyst_analytics_for_investor_requires_analyst_target():
         "app.services.prediction_analytics_service.get_user_by_username",
         return_value=user,
     ), patch(
-        "app.services.prediction_analytics_service.assert_analyst_target",
-        side_effect=AnalystTargetRequiredError("not analyst"),
+        "app.services.prediction_analytics_service.build_analytics_dashboard",
+        return_value=dashboard,
     ):
-        with pytest.raises(AnalystTargetRequiredError):
-            get_analyst_analytics_for_investor(db, uuid4(), "bob")
+        found, summary = get_analyst_analytics_for_investor(db, uuid4(), "bob")
+    assert found is user
+    assert summary.rank == 3

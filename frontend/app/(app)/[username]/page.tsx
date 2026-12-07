@@ -148,7 +148,7 @@ export default function ProfilePage() {
     return username ? isReservedRoute(username) : false;
   }, [username]);
   
-  // Routes are case-sensitive: /Home lands here, so send it to the real /home page.
+  // Routes are case-sensitive: reserved names with wrong casing redirect to the lowercase route.
   // Already-lowercase reserved names (/login, /search…) have no page and get a 404 below.
   const isReservedCaseVariant = isReserved && username !== username.toLowerCase();
 

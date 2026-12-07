@@ -76,6 +76,7 @@ class PredictionAnalyticsSummaryResponse(BaseModel):
     losses: int
     win_rate_percent: Optional[float] = None
     rank: Optional[int] = None
+    resolved_count_30d: int = 0
 
 class NetRrSeriesPointResponse(BaseModel):
     resolved_at: datetime
@@ -164,6 +165,7 @@ class PredictionLeaderboardEntryResponse(BaseModel):
     # Initials from real display name when identity is redacted (avatar fallback).
     avatar_initials: Optional[str] = None
     net_rr_30d: float = 0.0
+    net_pnl_percent_30d: Optional[float] = None
     win_rate_percent: Optional[float] = None
     predictions_count: int = 0
     wins: int = 0

@@ -9,6 +9,8 @@ interface SeeAnalystAnalyticsButtonProps {
   displayName: string;
   handle: string;
   className?: string;
+  /** The viewer's own leaderboard row opens /analytics. */
+  openOwnAnalytics?: boolean;
   requiresUpgrade?: boolean;
   onUpgradeRequired?: () => void;
 }
@@ -17,6 +19,7 @@ export default function SeeAnalystAnalyticsButton({
   displayName,
   handle,
   className = '',
+  openOwnAnalytics = false,
   requiresUpgrade = false,
   onUpgradeRequired,
 }: SeeAnalystAnalyticsButtonProps) {
@@ -32,10 +35,15 @@ export default function SeeAnalystAnalyticsButton({
       onUpgradeRequired?.();
       return;
     }
-    router.push(getAnalyticsPath(handle));
+    const path = openOwnAnalytics ? getAnalyticsPath() : getAnalyticsPath(handle);
+    router.push(path);
   };
 
-  const upgradeLabel = 'Unlock who these analysts are';
+  const actionLabel = requiresUpgrade
+    ? 'Unlock who these analysts are'
+    : openOwnAnalytics
+      ? 'View your analytics'
+      : `View ${displayName}'s analytics`;
 
   return (
     <button
@@ -45,17 +53,9 @@ export default function SeeAnalystAnalyticsButton({
       aria-label={
         !isOnline
           ? 'Connect to the internet to view analytics'
-          : requiresUpgrade
-            ? upgradeLabel
-            : `View ${displayName}'s analytics`
+          : actionLabel
       }
-      title={
-        !isOnline
-          ? 'Connect to the internet to continue'
-          : requiresUpgrade
-            ? upgradeLabel
-            : 'See analytics'
-      }
+      title={!isOnline ? 'Connect to the internet to continue' : actionLabel}
       className={
         requiresUpgrade
           ? `relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/10 text-emerald-300 transition-colors hover:border-emerald-300/60 hover:bg-emerald-500/15 hover:text-emerald-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:pointer-events-none ${className}`

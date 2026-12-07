@@ -13,7 +13,9 @@ from app.schemas.prediction import PredictionLeaderboardEntryResponse
 from app.services.billing_constants import PLAN_ID_INVESTOR
 from app.services.prediction_analytics_service import (
     _analyst_user_ids,
+    _ids_meeting_leaderboard_minimum,
     _prediction_setup_rr,
+    _settled_window_filters,
     _win_rate_percent,
 )
 from app.services.prediction_constants import (
@@ -22,7 +24,6 @@ from app.services.prediction_constants import (
     OUTCOME_WIN,
     PREDICTION_STATUS_ACTIVE,
     PREDICTION_STATUS_INVALID,
-    RESOLVED_OUTCOMES,
 )
 from app.services.prediction_rr_utils import net_rr_contribution
 from app.services.subscription_service import (
@@ -39,6 +40,7 @@ class LeaderboardEntryRow:
     user_id: UUID
     rank: int
     net_rr_30d: float
+    net_pnl_percent_30d: Optional[float]
     win_rate_percent: Optional[float]
     predictions_count: int
     wins: int
@@ -133,6 +135,7 @@ def build_leaderboard_entry_response(
             else leaderboard_avatar_initials(user.display_name or user.username)
         ),
         net_rr_30d=row.net_rr_30d,
+        net_pnl_percent_30d=row.net_pnl_percent_30d,
         win_rate_percent=row.win_rate_percent,
         predictions_count=row.predictions_count,
         wins=row.wins,
@@ -183,19 +186,84 @@ def _net_rr_30d_by_analyst(
     net_by_user: dict[UUID, float] = {uid: 0.0 for uid in analyst_ids}
     rows = (
         db.query(Prediction)
-        .filter(
-            Prediction.user_id.in_(analyst_ids),
-            Prediction.resolved_at.isnot(None),
-            Prediction.resolved_at >= since,
-            Prediction.outcome.in_(tuple(RESOLVED_OUTCOMES)),
-            Prediction.status != PREDICTION_STATUS_INVALID,
-        )
+        .filter(Prediction.user_id.in_(analyst_ids), *_settled_window_filters(since))
         .all()
     )
     for row in rows:
         setup_rr = _prediction_setup_rr(row)
         net_by_user[row.user_id] += net_rr_contribution(row.outcome, setup_rr)
     return {uid: round(net, 2) for uid, net in net_by_user.items()}
+
+def _net_pnl_percent_30d_by_analyst(
+    db: Session,
+    analyst_ids: set[UUID],
+    *,
+    now: datetime,
+) -> dict[UUID, float]:
+    """Sum of closed-trade returns, in percent, over the last 30 days."""
+    since = now - timedelta(days=ANALYTICS_LOOKBACK_DAYS)
+    totals: dict[UUID, float] = {}
+    rows = (
+        db.query(Prediction.user_id, Prediction.return_pct)
+        .filter(
+            Prediction.user_id.in_(analyst_ids),
+            *_settled_window_filters(since),
+            Prediction.return_pct.isnot(None),
+        )
+        .all()
+    )
+    for user_id, return_pct in rows:
+        totals[user_id] = totals.get(user_id, 0.0) + float(return_pct) * 100.0
+    return {user_id: round(total, 2) for user_id, total in totals.items()}
+
+def _resolved_count_30d_by_analyst(
+    db: Session,
+    analyst_ids: set[UUID],
+    *,
+    now: datetime,
+) -> dict[UUID, int]:
+    """Settled predictions per user inside the ranking window."""
+    since = now - timedelta(days=ANALYTICS_LOOKBACK_DAYS)
+    rows = (
+        db.query(Prediction.user_id, func.count(Prediction.id))
+        .filter(
+            Prediction.user_id.in_(analyst_ids),
+            *_settled_window_filters(since),
+        )
+        .group_by(Prediction.user_id)
+        .all()
+    )
+    return {user_id: int(count) for user_id, count in rows}
+
+def _ordered_ranked_ids(
+    ranked_ids: set[UUID], net_map: dict[UUID, float]
+) -> list[UUID]:
+    return sorted(
+        ranked_ids,
+        key=lambda uid: (-net_map.get(uid, 0.0), str(uid)),
+    )
+
+def _leaderboard_page(
+    ordered_ids: list[UUID],
+    *,
+    page: int,
+    per_page: int,
+    net_map: dict[UUID, float],
+    pnl_map: dict[UUID, Optional[float]],
+    lifetime_map: dict[UUID, AnalystLifetimeStats],
+) -> list[LeaderboardEntryRow]:
+    offset = (page - 1) * per_page
+    page_ids = ordered_ids[offset : offset + per_page]
+    return [
+        _leaderboard_row(
+            user_id,
+            rank,
+            net_rr_30d=net_map.get(user_id, 0.0),
+            net_pnl_percent_30d=pnl_map.get(user_id),
+            stats=lifetime_map.get(user_id, EMPTY_LIFETIME_STATS),
+        )
+        for rank, user_id in enumerate(page_ids, start=offset + 1)
+    ]
 
 def list_prediction_leaderboard(
     db: Session,
@@ -204,7 +272,7 @@ def list_prediction_leaderboard(
     per_page: int = DEFAULT_LEADERBOARD_PER_PAGE,
     now: Optional[datetime] = None,
 ) -> tuple[list[LeaderboardEntryRow], int]:
-    """Rank active analyst subscribers by 30-day Net RR (paginated)."""
+    """Rank users with enough settled 30-day calls by Net RR."""
     now = now or datetime.now(timezone.utc)
     safe_page = max(1, page)
     safe_per_page = max(1, min(per_page, MAX_LEADERBOARD_PER_PAGE))
@@ -212,33 +280,38 @@ def list_prediction_leaderboard(
     if not analyst_ids:
         return [], 0
 
-    lifetime_map = _lifetime_stats_by_analyst(db, analyst_ids)
-    net_map = _net_rr_30d_by_analyst(db, analyst_ids, now=now)
+    resolved_counts = _resolved_count_30d_by_analyst(db, analyst_ids, now=now)
+    ranked_ids = _ids_meeting_leaderboard_minimum(analyst_ids, resolved_counts)
+    if not ranked_ids:
+        return [], 0
 
-    ranked = sorted(
-        analyst_ids,
-        key=lambda uid: (-net_map.get(uid, 0.0), str(uid)),
+    lifetime_map = _lifetime_stats_by_analyst(db, ranked_ids)
+    net_map = _net_rr_30d_by_analyst(db, ranked_ids, now=now)
+    pnl_map = _net_pnl_percent_30d_by_analyst(db, ranked_ids, now=now)
+    ordered_ids = _ordered_ranked_ids(ranked_ids, net_map)
+    entries = _leaderboard_page(
+        ordered_ids,
+        page=safe_page,
+        per_page=safe_per_page,
+        net_map=net_map,
+        pnl_map=pnl_map,
+        lifetime_map=lifetime_map,
     )
-    offset = (safe_page - 1) * safe_per_page
-    page_ids = ranked[offset : offset + safe_per_page]
-    entries = [
-        _leaderboard_row(
-            user_id,
-            rank,
-            net_rr_30d=net_map.get(user_id, 0.0),
-            stats=lifetime_map.get(user_id, EMPTY_LIFETIME_STATS),
-        )
-        for rank, user_id in enumerate(page_ids, start=offset + 1)
-    ]
-    return entries, len(ranked)
+    return entries, len(ordered_ids)
 
 def _leaderboard_row(
-    user_id: UUID, rank: int, *, net_rr_30d: float, stats: AnalystLifetimeStats
+    user_id: UUID,
+    rank: int,
+    *,
+    net_rr_30d: float,
+    net_pnl_percent_30d: Optional[float],
+    stats: AnalystLifetimeStats,
 ) -> LeaderboardEntryRow:
     return LeaderboardEntryRow(
         user_id=user_id,
         rank=rank,
         net_rr_30d=net_rr_30d,
+        net_pnl_percent_30d=net_pnl_percent_30d,
         win_rate_percent=_win_rate_percent(stats.wins, stats.losses),
         predictions_count=stats.total,
         wins=stats.wins,

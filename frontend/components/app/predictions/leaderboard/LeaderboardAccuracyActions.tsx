@@ -8,8 +8,9 @@ interface LeaderboardAccuracyActionsProps {
   entry: LeaderboardEntry;
   showAnalytics: boolean;
   showSaveAnalyst: boolean;
-  analyticsRequiresUpgrade: boolean;
-  onAnalyticsUpgradeRequired: () => void;
+  analyticsOpensOwnPage: boolean;
+  isOwnRow?: boolean;
+  onAnalyticsUpgradeRequired?: () => void;
   maskIdentity?: boolean;
   layout?: 'mobile' | 'desktop';
 }
@@ -18,7 +19,8 @@ export default function LeaderboardAccuracyActions({
   entry,
   showAnalytics,
   showSaveAnalyst,
-  analyticsRequiresUpgrade,
+  analyticsOpensOwnPage,
+  isOwnRow = false,
   onAnalyticsUpgradeRequired,
   maskIdentity = false,
   layout = 'mobile',
@@ -51,11 +53,12 @@ export default function LeaderboardAccuracyActions({
           displayName={identity.displayName}
           handle={identity.handle ?? entry.handle}
           className="shrink-0"
-          requiresUpgrade={analyticsRequiresUpgrade}
+          openOwnAnalytics={analyticsOpensOwnPage && isOwnRow}
+          requiresUpgrade={analyticsOpensOwnPage && !isOwnRow}
           onUpgradeRequired={onAnalyticsUpgradeRequired}
         />
       )}
-      {showSaveAnalyst && (
+      {showSaveAnalyst && entry.subscriptionPlanId === 'analyst' && (
         <SaveAnalystButton
           analyst={leaderboardEntryToSavedAnalyst(entry)}
           className="shrink-0"
