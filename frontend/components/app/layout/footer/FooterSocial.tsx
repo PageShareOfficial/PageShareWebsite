@@ -4,12 +4,12 @@ import {
   type FooterSocialDensity,
 } from '@/lib/social/footerSocialStyles';
 
-type LandingFooterSocialProps = {
+type FooterSocialProps = {
   /** Tighter icons for app sidebar rails (LinkedIn-style). */
   compact?: boolean;
 };
 
-export default function LandingFooterSocial({ compact = false }: LandingFooterSocialProps) {
+export default function FooterSocial({ compact = false }: FooterSocialProps) {
   const density: FooterSocialDensity = compact ? 'compact' : 'default';
   const styles = getFooterSocialStyles(density);
 

@@ -141,7 +141,7 @@ export default function ResetPasswordPage() {
         </form>
 
         <p className="text-sm text-gray-500 text-center mt-6">
-          <Link href={ROUTES.landing} className="text-cyan-400 hover:underline">
+          <Link href={ROUTES.predictions} className="text-cyan-400 hover:underline">
             ← Back to sign in
           </Link>
         </p>

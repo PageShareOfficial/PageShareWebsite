@@ -34,12 +34,12 @@ export default function ReturningAccountSignIn({
 }: ReturningAccountSignInProps) {
   return (
     <div className="flex flex-col">
-      <div className="flex flex-col items-center text-center mb-6">
+      <div className="mb-4 flex flex-col items-center text-center sm:mb-6">
         <AvatarWithFallback
           src={account.avatarUrl ?? undefined}
           alt={account.displayName}
-          size={80}
-          className="mb-3"
+          size={72}
+          className="mb-2 sm:mb-3"
         />
         <p className="text-lg font-semibold text-white truncate max-w-full">
           {account.displayName}
@@ -54,7 +54,7 @@ export default function ReturningAccountSignIn({
           type="button"
           onClick={onContinueWithGoogle}
           disabled={isGoogleLoading}
-          className="w-full py-3.5 rounded-xl bg-cyan-400 text-black font-semibold hover:bg-cyan-300 transition-colors flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_20px_rgba(34,211,238,0.3)]"
+          className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-cyan-400 py-3 text-sm font-semibold text-black shadow-[0_0_20px_rgba(34,211,238,0.3)] transition-colors hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-50 touch-manipulation sm:gap-3 sm:py-3.5 sm:text-base"
         >
           {isGoogleLoading ? (
             <LoadingState text="Connecting..." size="sm" inline className="text-black" />

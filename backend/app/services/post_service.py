@@ -55,8 +55,8 @@ def _get_stats_for_posts(
 def _get_user_interactions(
     db: Session, user_id: Optional[UUID], post_ids: List[UUID]
 ) -> Dict[UUID, Tuple[bool, bool]]:
-    """Return map post_id -> (liked, reposted)."""
-    if not user_id or not post_ids:
+    """Return map post_id -> (liked, reposted). When user_id is None, skips queries."""
+    if user_id is None or not post_ids:
         return {pid: (False, False) for pid in post_ids}
 
     liked = set(

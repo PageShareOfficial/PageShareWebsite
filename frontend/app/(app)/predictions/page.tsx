@@ -7,10 +7,12 @@ import Topbar from '@/components/app/layout/Topbar';
 import Loading from '@/components/app/common/Loading';
 import PredictionsDashboard from '@/components/app/predictions/PredictionsDashboard';
 import { useAuth } from '@/contexts/AuthContext';
+import { useAuthGatedNavigation } from '@/hooks/auth/useAuthGatedNavigation';
 import { usePredictionsPageHeader } from '@/hooks/predictions/usePredictionsView';
 
 export default function PredictionsPage() {
   const { loading: authLoading } = useAuth();
+  const { promptAuthForProtectedHref } = useAuthGatedNavigation();
   const header = usePredictionsPageHeader();
 
   const submitButtonClass =
@@ -37,7 +39,12 @@ export default function PredictionsPage() {
               <h1 className="text-2xl font-bold text-white">{header.title}</h1>
             </div>
             {header.showSubmit && (
-              <Link href={ROUTES.submitPrediction} prefetch className={submitButtonClass}>
+              <Link
+                href={ROUTES.submitPrediction}
+                prefetch
+                className={submitButtonClass}
+                onClick={(event) => promptAuthForProtectedHref(ROUTES.submitPrediction, event)}
+              >
                 <Plus className="w-4 h-4" aria-hidden />
                 Submit
               </Link>

@@ -14,15 +14,22 @@ vi.mock('@/hooks/predictions/useSavedAnalysts', () => ({
   SavedAnalystsProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
+vi.mock('@/contexts/AuthOverlayContext', () => ({
+  AuthOverlayProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
 vi.mock('@/contexts/PremiumOverlayContext', () => ({
   PremiumOverlayProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
+vi.mock('@/components/auth/AuthOverlay', () => ({ default: () => null }));
+vi.mock('@/components/auth/GuestAuthEffects', () => ({ default: () => null }));
+
 vi.mock('@/components/app/plans/PremiumOverlay', () => ({ default: () => null }));
 vi.mock('@/components/app/billing/CheckoutReturnBanner', () => ({ default: () => null }));
-vi.mock('./Sidebar', () => ({ default: () => <div data-testid="signed-in-sidebar" /> }));
+vi.mock('./Sidebar', () => ({ default: () => <div data-testid="sidebar" /> }));
 vi.mock('./RightSidebar', () => ({ default: () => <div data-testid="right-sidebar" /> }));
-vi.mock('./UnauthSidebar', () => ({ default: () => <div data-testid="unauth-sidebar" /> }));
+vi.mock('./UnauthMobileBottomBar', () => ({ default: () => <div data-testid="unauth-bottom-bar" /> }));
 
 function renderShell(initialSignedIn: boolean) {
   render(
@@ -42,27 +49,30 @@ describe('AppShellClient', () => {
 
   it('shows the public chrome to signed-out visitors', () => {
     renderShell(false);
-    expect(screen.getByTestId('unauth-sidebar')).toBeInTheDocument();
-    expect(screen.queryByTestId('signed-in-sidebar')).not.toBeInTheDocument();
+    expect(screen.getByTestId('sidebar')).toBeInTheDocument();
+    expect(screen.getByTestId('unauth-bottom-bar')).toBeInTheDocument();
+    expect(screen.queryByTestId('right-sidebar')).not.toBeInTheDocument();
     expect(screen.getByText('Page content')).toBeInTheDocument();
   });
 
   it('shows the signed-in chrome when a session exists', () => {
     authState.session = { access_token: 'token' };
     renderShell(false);
-    expect(screen.getByTestId('signed-in-sidebar')).toBeInTheDocument();
+    expect(screen.getByTestId('sidebar')).toBeInTheDocument();
     expect(screen.getByTestId('right-sidebar')).toBeInTheDocument();
-    expect(screen.queryByTestId('unauth-sidebar')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('unauth-bottom-bar')).not.toBeInTheDocument();
   });
 
   it('uses the server hint while the session is loading', () => {
     authState.loading = true;
     renderShell(false);
-    expect(screen.getByTestId('unauth-sidebar')).toBeInTheDocument();
+    expect(screen.getByTestId('sidebar')).toBeInTheDocument();
+    expect(screen.getByTestId('unauth-bottom-bar')).toBeInTheDocument();
   });
 
   it('trusts the loaded session over a stale server hint', () => {
     renderShell(true);
-    expect(screen.getByTestId('unauth-sidebar')).toBeInTheDocument();
+    expect(screen.getByTestId('sidebar')).toBeInTheDocument();
+    expect(screen.getByTestId('unauth-bottom-bar')).toBeInTheDocument();
   });
 });

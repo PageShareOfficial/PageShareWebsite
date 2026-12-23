@@ -236,10 +236,10 @@ export async function votePoll(
 }
 
 /**
- * Get home feed from backend. Auth required. Excludes muted/blocked users.
+ * Get home feed from backend. Optional auth: signed-in users exclude muted/blocked authors.
  */
 export async function listFeed(
-  accessToken: string,
+  accessToken?: string | null,
   params?: { page?: number; per_page?: number }
 ): Promise<ListPostsResponse> {
   const search = new URLSearchParams();

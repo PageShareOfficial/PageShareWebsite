@@ -49,7 +49,7 @@ describe('AccountErrorPage', () => {
     });
 
     expect(resolvePostAuthPath).not.toHaveBeenCalled();
-    expect(replace).toHaveBeenCalledWith('/?error=auth');
+    expect(replace).toHaveBeenCalledWith('/predictions?error=auth');
   });
 
   it('stays on the retry view when the account still cannot be loaded', async () => {

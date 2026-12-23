@@ -3,7 +3,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { fetchCryptoEvents } from '@/lib/api/cryptoEventsApi';
 import type { CryptoEventsFeed } from '@/types/cryptoEvents';
-import { readCachedCryptoEvents, writeCachedCryptoEvents } from '@/utils/events/cryptoEventsCache';
+import {
+  canUseCachedCryptoEvents,
+  hasCryptoEvents,
+  readCachedCryptoEvents,
+  writeCachedCryptoEvents,
+} from '@/utils/events/cryptoEventsCache';
 import { getErrorMessage } from '@/utils/error/getErrorMessage';
 
 interface UseCryptoEventsResult {
@@ -13,26 +18,38 @@ interface UseCryptoEventsResult {
   retry: () => void;
 }
 
+function seedFromInitialFeed(
+  initialFeed: CryptoEventsFeed | null,
+): CryptoEventsFeed | null {
+  return hasCryptoEvents(initialFeed) ? initialFeed : null;
+}
+
 /**
- * Crypto events feed. A server-rendered `initialFeed` is used as-is and saved to localStorage;
- * without one (backend unreachable during the server render) the hook falls back to the cached
- * copy, even expired, and refreshes from the network.
+ * Crypto events feed. A server-rendered `initialFeed` seeds the UI when it has events; empty SSR
+ * responses still trigger a client fetch so `/api/v1/events` runs in the browser.
  */
-export function useCryptoEvents(initialFeed: CryptoEventsFeed | null = null): UseCryptoEventsResult {
-  const [feed, setFeed] = useState<CryptoEventsFeed | null>(initialFeed);
-  const [isLoading, setIsLoading] = useState(initialFeed === null);
+export function useCryptoEvents(
+  initialFeed: CryptoEventsFeed | null = null,
+): UseCryptoEventsResult {
+  const [feed, setFeed] = useState<CryptoEventsFeed | null>(() =>
+    seedFromInitialFeed(initialFeed),
+  );
+  const [isLoading, setIsLoading] = useState(() => !hasCryptoEvents(initialFeed));
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
 
   useEffect(() => {
-    if (initialFeed && reloadToken === 0) {
+    if (hasCryptoEvents(initialFeed) && reloadToken === 0) {
       writeCachedCryptoEvents(initialFeed);
       return;
     }
+
     let cancelled = false;
     const cached = readCachedCryptoEvents();
-    if (cached) setFeed(cached.feed);
-    if (cached && !cached.isExpired && reloadToken === 0) {
+    if (cached && hasCryptoEvents(cached.feed)) {
+      setFeed(cached.feed);
+    }
+    if (canUseCachedCryptoEvents(cached, reloadToken)) {
       setIsLoading(false);
       return;
     }
@@ -43,10 +60,14 @@ export function useCryptoEvents(initialFeed: CryptoEventsFeed | null = null): Us
       .then((freshFeed) => {
         if (cancelled) return;
         setFeed(freshFeed);
-        writeCachedCryptoEvents(freshFeed);
+        if (hasCryptoEvents(freshFeed)) {
+          writeCachedCryptoEvents(freshFeed);
+        }
       })
       .catch((err: unknown) => {
-        if (!cancelled) setError(getErrorMessage(err, 'Could not load crypto events'));
+        if (!cancelled) {
+          setError(getErrorMessage(err, 'Could not load crypto events'));
+        }
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false);

@@ -25,6 +25,8 @@ export interface CryptoEventsFeed {
   events: CryptoEvent[];
   source: CryptoEventsSource;
   fetchedAt: string;
+  /** True when the backend could not refresh from Coinpedia and returned the last snapshot. */
+  isStale?: boolean;
 }
 
 /** Wire format returned by GET /api/v1/events. */

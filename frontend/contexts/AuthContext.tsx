@@ -6,7 +6,7 @@ import type { User as SupabaseUser, Session } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 import { apiGet, apiPost, getBaseUrl } from '@/lib/api/client';
 import { clearFeedCache } from '@/lib/feedCache';
-import { ROUTES } from '@/constants/routes';
+import { ROUTES, signedInLandingPath } from '@/constants/routes';
 import {
   ACCOUNT_LOAD_ERROR_MESSAGE,
   reportAccountLoadFailure,
@@ -95,7 +95,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await loadBackendUser(session.access_token);
   }, [session?.access_token, loadBackendUser, clearBackendUser]);
 
-  // Only fetch backend user when on a protected/app route (not on landing /)
+  // Skip backend fetch on `/`; it only redirects into the app.
   // Prevents 401s from firing before login when /[username] or other routes prefetch
   const shouldFetchBackend = pathname && pathname !== '/';
 
@@ -157,7 +157,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [session?.access_token]);
 
-  // Remember who signed in on this browser so the landing page can offer "Continue as …"
+  // Remember who signed in on this browser so the sign-in overlay can offer "Continue as …"
   useEffect(() => {
     if (!session?.user || !backendUser) return;
     const account = buildRememberedAccount(session.user, backendUser);
@@ -236,7 +236,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setSession(null);
     clearBackendUser();
-    router.replace(ROUTES.landing);
+    router.replace(signedInLandingPath());
   }, [supabase.auth, router, session?.access_token, clearBackendUser]);
 
   const value: AuthContextValue = {

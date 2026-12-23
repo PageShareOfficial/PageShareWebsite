@@ -10,6 +10,7 @@ import { usePostsData } from '@/hooks/post/usePostsData';
 import { useContentFilters } from '@/hooks/features/useContentFilters';
 import { useReportedContent } from '@/hooks/features/useReportedContent';
 import { needsOnboarding } from '@/utils/auth/postAuthRedirect';
+import { getDiscussionsFeedLoadState } from '@/utils/post/discussionsFeedLoadState';
 import { ROUTES } from '@/constants/routes';
 
 /**
@@ -18,7 +19,8 @@ import { ROUTES } from '@/constants/routes';
  */
 export function useDiscussionsFeed() {
   const router = useRouter();
-  const { backendUser, backendUserError, loading, refreshBackendUser } = useAuth();
+  const { session, backendUser, backendUserError, loading, refreshBackendUser } = useAuth();
+  const isSignedIn = Boolean(session);
   const { currentUser, isClient } = useCurrentUser();
   const postsData = usePostsData();
   const { filterPosts } = useContentFilters({
@@ -39,8 +41,12 @@ export function useDiscussionsFeed() {
   }, [loading, backendUser, router]);
 
   const filteredPosts = filterReportedPosts(filterPosts(postsData.posts), currentUser.handle);
-  const showAccountError = !loading && Boolean(backendUserError);
-  const isPending = loading || !backendUser || needsOnboarding(backendUser);
+  const { isPending, showAccountError } = getDiscussionsFeedLoadState({
+    authLoading: loading,
+    isSignedIn,
+    backendUser,
+    backendUserError,
+  });
 
   return {
     refreshBackendUser,

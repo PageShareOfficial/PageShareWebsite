@@ -6,7 +6,7 @@ import { X } from '@/constants/icons';
 import { usePremiumOverlay } from '@/contexts/PremiumOverlayContext';
 import BillingIntervalToggle from '@/components/app/plans/BillingIntervalToggle';
 import PlansPageContent from '@/components/app/plans/PlansPageContent';
-import SaleStrip from '@/components/landing/SaleStrip';
+import SaleStrip from '@/components/app/plans/SaleStrip';
 import { prefetchSale } from '@/hooks/billing/useActiveSale';
 import { useSaleRedeemable } from '@/hooks/billing/useSaleRedeemable';
 import type { BillingInterval } from '@/components/app/plans/planData';

@@ -18,12 +18,24 @@ import { ROUTES, settingsDeleteAccountPath, signedInLandingPath } from '@/consta
 
 export default function Topbar() {
   const router = useRouter();
+  const { session, signOut } = useAuth();
   const { currentUser } = useCurrentUser();
-  const { signOut } = useAuth();
   const isOnline = useOnlineStatus();
   const { setShowOfflineOverlay } = useOfflineOverlay();
   const { openPremium } = usePremiumOverlay();
   const { isPremium, isLoading: isSubscriptionLoading } = useSubscription();
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
+
+  useClickOutside({
+    ref: profileMenuRef,
+    handler: () => setIsProfileMenuOpen(false),
+    enabled: isProfileMenuOpen && Boolean(session),
+  });
+
+  if (!session) {
+    return null;
+  }
 
   const billingButtonLabel = isPremium ? 'Manage' : 'Upgrade';
 
@@ -45,19 +57,9 @@ export default function Topbar() {
   const isBillingButtonDisabled =
     !isOnline || (isSubscriptionLoading && !isPremium);
 
-  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
-  const profileMenuRef = useRef<HTMLDivElement>(null);
-
   const handleLogout = () => {
     signOut();
   };
-
-  // Close menu when clicking outside
-  useClickOutside({
-    ref: profileMenuRef,
-    handler: () => setIsProfileMenuOpen(false),
-    enabled: isProfileMenuOpen,
-  });
 
   return (
     <header className="md:hidden sticky top-0 z-40 bg-black border-b border-white/10">

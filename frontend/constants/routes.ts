@@ -63,7 +63,7 @@ export const SETTINGS_DELETE_ACCOUNT_QUERY = {
 export type ProfileTab = 'posts' | 'replies' | 'likes';
 export type FollowListTab = 'followers' | 'following';
 
-/** Error codes the landing page understands via `/?error=<code>`. */
+/** Error codes the sign-in overlay understands via `?error=<code>` on the public home. */
 export const AUTH_ERROR_CODES = {
   auth: 'auth',
   resetExpired: 'reset_expired',
@@ -100,8 +100,12 @@ export function tickerPath(symbol: string): string {
   return `/ticker/${symbol}`;
 }
 
+export function publicEntryPath(): string {
+  return ROUTES.predictions;
+}
+
 export function landingWithError(code: AuthErrorCode): string {
-  return `${ROUTES.landing}?error=${code}`;
+  return `${publicEntryPath()}?error=${code}`;
 }
 
 export function comingSoonPath(page: ComingSoonPage): string {

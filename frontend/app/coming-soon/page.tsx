@@ -19,7 +19,7 @@ export default async function ComingSoonPage({
 
   return (
     <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center px-4">
-      <Link href={ROUTES.landing} className="absolute top-6 left-6">
+      <Link href={ROUTES.predictions} className="absolute top-6 left-6">
         <Image src="/pageshare_final.png" alt="PageShare" width={80} height={80} />
       </Link>
       <div className="text-center space-y-6 max-w-md">
@@ -30,7 +30,7 @@ export default async function ComingSoonPage({
           We&apos;re working on it. Check back later.
         </p>
         <Link
-          href={ROUTES.landing}
+          href={ROUTES.predictions}
           className="inline-block px-6 py-3 bg-white text-black font-semibold rounded-full hover:bg-gray-200 transition-colors"
         >
           Back to home

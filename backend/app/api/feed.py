@@ -1,11 +1,12 @@
 """
-Feed endpoint: GET /feed (all posts, exclude muted/blocked for current user).
+Feed endpoint: GET /feed (all posts; mute/block filters apply when authenticated).
 """
+from typing import Optional
 from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.middleware.auth import get_current_user
+from app.middleware.auth import get_optional_user
 from app.schemas.post import (
     PollInfo,
     PostInFeedResponse,
@@ -76,12 +77,12 @@ def _post_response(
 @router.get("", response_model=dict)
 def get_feed_endpoint(
     db: Session = Depends(get_db),
-    current_user: CurrentUser = Depends(get_current_user),
+    current_user: Optional[CurrentUser] = Depends(get_optional_user),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=50),
 ):
-    """Get home feed: all posts, excluding posts from muted/blocked users. Auth required."""
-    current_id = UUID(current_user.auth_user_id)
+    """Get home feed. Signed-in users exclude muted/blocked authors; guests see the public feed."""
+    current_id = UUID(current_user.auth_user_id) if current_user else None
     rows, total = get_feed(db, current_id, page=page, per_page=per_page)
     if not rows:
         return paginated_response([], page, per_page, total, has_next=False)

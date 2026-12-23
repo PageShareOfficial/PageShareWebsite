@@ -57,11 +57,9 @@ export const RESERVED_ROUTES = new Set<string>([
 
 /**
  * Routes that require an authenticated user.
- * Middleware uses this to decide when to redirect anonymous users.
+ * The client auth overlay opens on these paths when the visitor is signed out.
  */
 export const AUTH_PROTECTED_ROUTES = new Set<string>([
-  'discussions',
-  'predictions',
   'submit-prediction',
   'analytics',
   'myanalysts',

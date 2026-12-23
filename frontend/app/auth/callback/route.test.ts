@@ -38,7 +38,7 @@ describe('GET /auth/callback', () => {
   it('sends a missing code back to the landing page', async () => {
     const response = await GET(callbackRequest());
 
-    expect(response.headers.get('location')).toBe('http://localhost:3000/?error=auth');
+    expect(response.headers.get('location')).toBe('http://localhost:3000/predictions?error=auth');
     expect(exchangeCodeForSession).not.toHaveBeenCalled();
   });
 
@@ -48,7 +48,7 @@ describe('GET /auth/callback', () => {
 
     const response = await GET(callbackRequest('?code=one-time'));
 
-    expect(response.headers.get('location')).toBe('http://localhost:3000/?error=auth');
+    expect(response.headers.get('location')).toBe('http://localhost:3000/predictions?error=auth');
     expect(resolvePostAuthPath).not.toHaveBeenCalled();
     expect(errorSpy).toHaveBeenCalled();
     errorSpy.mockRestore();
@@ -60,7 +60,7 @@ describe('GET /auth/callback', () => {
 
     const response = await GET(callbackRequest('?code=one-time'));
 
-    expect(response.headers.get('location')).toBe('http://localhost:3000/?error=auth');
+    expect(response.headers.get('location')).toBe('http://localhost:3000/predictions?error=auth');
     expect(resolvePostAuthPath).not.toHaveBeenCalled();
     expect(errorSpy).toHaveBeenCalled();
     errorSpy.mockRestore();

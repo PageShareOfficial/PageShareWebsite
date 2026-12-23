@@ -3,7 +3,9 @@ import type { CryptoEvent, CryptoEventsApiResponse, CryptoEventsFeed } from '@/t
 import { mapCryptoEventsResponse } from '@/utils/events/cryptoEventMappers';
 import { filterCryptoEvents } from '@/utils/events/cryptoEventFilters';
 import {
+  canUseCachedCryptoEvents,
   CRYPTO_EVENTS_CACHE_TTL_MS,
+  hasCryptoEvents,
   readCachedCryptoEvents,
   writeCachedCryptoEvents,
 } from '@/utils/events/cryptoEventsCache';
@@ -159,5 +161,18 @@ describe('crypto events cache', () => {
 
     expect(() => writeCachedCryptoEvents(feed)).not.toThrow();
     expect(consoleError).toHaveBeenCalled();
+  });
+
+  it('treats empty feeds as not populated', () => {
+    expect(hasCryptoEvents(null)).toBe(false);
+    expect(hasCryptoEvents({ ...feed, events: [] })).toBe(false);
+    expect(hasCryptoEvents(feed)).toBe(true);
+  });
+
+  it('uses only fresh populated cache entries without a forced reload', () => {
+    expect(canUseCachedCryptoEvents({ feed, isExpired: false }, 0)).toBe(true);
+    expect(canUseCachedCryptoEvents({ feed, isExpired: true }, 0)).toBe(false);
+    expect(canUseCachedCryptoEvents({ feed, isExpired: false }, 1)).toBe(false);
+    expect(canUseCachedCryptoEvents(null, 0)).toBe(false);
   });
 });
