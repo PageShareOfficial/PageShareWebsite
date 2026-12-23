@@ -27,6 +27,7 @@ export function mapCryptoEventsResponse(response: CryptoEventsApiResponse): Cryp
   return {
     events: response.data.map(mapCryptoEvent),
     source: response.source,
-    fetchedAt: response.fetched_at,
+    fetchedAt: response.fetched_at ?? '',
+    isStale: response.is_stale,
   };
 }

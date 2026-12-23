@@ -108,8 +108,10 @@ describe('tickerPath', () => {
 
 describe('auth error codes', () => {
   it('builds landing URLs with an error code', () => {
-    expect(landingWithError(AUTH_ERROR_CODES.auth)).toBe('/?error=auth');
-    expect(landingWithError(AUTH_ERROR_CODES.resetExpired)).toBe('/?error=reset_expired');
+    expect(landingWithError(AUTH_ERROR_CODES.auth)).toBe('/predictions?error=auth');
+    expect(landingWithError(AUTH_ERROR_CODES.resetExpired)).toBe(
+      '/predictions?error=reset_expired',
+    );
   });
 
   it('recognises only known error codes', () => {

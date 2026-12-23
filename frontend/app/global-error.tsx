@@ -36,7 +36,7 @@ export default function GlobalError({
             </button>
             <button
               type="button"
-              onClick={() => window.location.assign(ROUTES.landing)}
+              onClick={() => window.location.assign(ROUTES.predictions)}
               className="px-6 py-3 bg-white/10 text-white rounded-full hover:bg-white/20 transition-colors font-medium border border-white/20"
             >
               Go home

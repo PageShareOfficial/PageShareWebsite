@@ -51,3 +51,23 @@ export function writeCachedCryptoEvents(feed: CryptoEventsFeed, now: number = Da
     console.error('Error caching crypto events:', error);
   }
 }
+
+/** True when the feed has at least one event (empty SSR/API responses are not usable seeds). */
+export function hasCryptoEvents(
+  feed: CryptoEventsFeed | null | undefined,
+): feed is CryptoEventsFeed {
+  return Boolean(feed && feed.events.length > 0);
+}
+
+/** Fresh localStorage hit that can skip a network round-trip. */
+export function canUseCachedCryptoEvents(
+  cached: CachedCryptoEvents | null,
+  reloadToken: number,
+): boolean {
+  return (
+    reloadToken === 0 &&
+    cached !== null &&
+    !cached.isExpired &&
+    hasCryptoEvents(cached.feed)
+  );
+}

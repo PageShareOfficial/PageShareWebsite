@@ -150,7 +150,7 @@ export default function PostDetailPage() {
         <div className="min-h-screen bg-black flex flex-col items-center justify-center p-4">
           <ErrorState message={singlePostError} />
           <Link
-            href={ROUTES.landing}
+            href={ROUTES.predictions}
             className="mt-4 text-[#1d9bf0] hover:underline"
           >
             Back to home

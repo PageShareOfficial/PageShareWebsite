@@ -15,7 +15,7 @@ export default function DisclaimerPage() {
       {/* Header */}
       <header className="border-b border-white/10 bg-black">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <Link href={ROUTES.landing} className="inline-block">
+          <Link href={ROUTES.predictions} className="inline-block">
             <Image src="/pageshare_final.png" alt="PageShare Logo" width={40} height={40} />
           </Link>
         </div>

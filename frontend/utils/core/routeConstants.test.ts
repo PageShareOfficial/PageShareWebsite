@@ -51,7 +51,18 @@ describe('AUTH_PROTECTED_ROUTES', () => {
     }
   });
 
-  it('keeps ticker pages behind sign-in', () => {
-    expect(AUTH_PROTECTED_ROUTES.has('ticker')).toBe(true);
-  });
+  it.each(['ticker', 'bookmarks', 'settings'])(
+    'includes "%s" (client opens auth overlay for guests)',
+    (segment) => {
+      expect(AUTH_PROTECTED_ROUTES.has(segment)).toBe(true);
+    },
+  );
+
+  /** Regression guard: these reserved app routes must stay off the protected set. */
+  it.each(['predictions', 'discussions'])(
+    'does not include "%s"',
+    (segment) => {
+      expect(AUTH_PROTECTED_ROUTES.has(segment)).toBe(false);
+    },
+  );
 });

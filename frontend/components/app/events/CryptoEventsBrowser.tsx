@@ -1,12 +1,14 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import ErrorState from '@/components/app/common/ErrorState';
 import Loading from '@/components/app/common/Loading';
 import CryptoEventFilterTabs from '@/components/app/events/CryptoEventFilterTabs';
 import CryptoEventsList from '@/components/app/events/CryptoEventsList';
 import { useCryptoEvents } from '@/hooks/features/useCryptoEvents';
 import type { CryptoEventsFeed, CryptoEventsSource } from '@/types/cryptoEvents';
 import { filterCryptoEvents, type CryptoEventFilter } from '@/utils/events/cryptoEventFilters';
+import { hasCryptoEvents } from '@/utils/events/cryptoEventsCache';
 
 function SourceAttribution({ source }: { source: CryptoEventsSource }) {
   return (
@@ -24,45 +26,66 @@ function SourceAttribution({ source }: { source: CryptoEventsSource }) {
   );
 }
 
-function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+function CryptoEventsBody({
+  feed,
+  isLoading,
+  activeFilter,
+  onRetry,
+}: Readonly<{
+  feed: CryptoEventsFeed | null;
+  isLoading: boolean;
+  activeFilter: CryptoEventFilter;
+  onRetry: () => void;
+}>) {
+  const visibleEvents = useMemo(
+    () => (feed ? filterCryptoEvents(feed.events, activeFilter) : []),
+    [feed, activeFilter],
+  );
+
+  if (hasCryptoEvents(feed)) {
+    return (
+      <>
+        <CryptoEventsList events={visibleEvents} />
+        <SourceAttribution source={feed.source} />
+      </>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[40vh] items-center justify-center">
+        <Loading />
+      </div>
+    );
+  }
+
   return (
-    <div className="py-16 text-center">
-      <p className="mb-4 text-red-400">{message}</p>
-      <button
-        type="button"
-        onClick={onRetry}
-        className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-black hover:bg-gray-200"
-      >
-        Try again
-      </button>
-    </div>
+    <ErrorState
+      title="Crypto events are temporarily unavailable."
+      message=""
+      onRetry={onRetry}
+      actionLabel="Try again"
+      className="min-h-[40vh]"
+    />
   );
 }
 
 /** Interactive part of /events: filters and the event grid, seeded with the server-rendered feed. */
-export default function CryptoEventsBrowser({ initialFeed }: { initialFeed: CryptoEventsFeed | null }) {
-  const { feed, isLoading, error, retry } = useCryptoEvents(initialFeed);
+export default function CryptoEventsBrowser({
+  initialFeed,
+}: Readonly<{ initialFeed: CryptoEventsFeed | null }>) {
+  const { feed, isLoading, retry } = useCryptoEvents(initialFeed);
   const [activeFilter, setActiveFilter] = useState<CryptoEventFilter>('all');
-  const visibleEvents = useMemo(
-    () => (feed ? filterCryptoEvents(feed.events, activeFilter) : []),
-    [feed, activeFilter]
-  );
 
   return (
     <div className="space-y-5">
       <CryptoEventFilterTabs activeFilter={activeFilter} onChange={setActiveFilter} />
-      {feed ? (
-        <>
-          <CryptoEventsList events={visibleEvents} />
-          <SourceAttribution source={feed.source} />
-        </>
-      ) : isLoading ? (
-        <div className="flex items-center justify-center min-h-[40vh]">
-          <Loading />
-        </div>
-      ) : (
-        <LoadError message={error ?? 'Could not load crypto events'} onRetry={retry} />
-      )}
+      <CryptoEventsBody
+        feed={feed}
+        isLoading={isLoading}
+        activeFilter={activeFilter}
+        onRetry={retry}
+      />
     </div>
   );
 }

@@ -52,7 +52,7 @@ export function useActiveSale(): ActiveSale | null {
   return useSaleSnapshot().phase;
 }
 
-/** Strip faces for the landing page and the premium overlay. */
+/** Strip faces for the premium overlay. */
 export function useSaleStrip(): SaleStripFace[] {
   return useSaleSnapshot().faces;
 }

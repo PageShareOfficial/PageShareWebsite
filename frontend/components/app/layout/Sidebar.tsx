@@ -22,8 +22,10 @@ import {
 } from '@/constants/icons';
 import { useState, useRef, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { useAuthGatedNavigation } from '@/hooks/auth/useAuthGatedNavigation';
 import { useCurrentUser } from '@/hooks/user/useCurrentUser';
 import { useAuth } from '@/contexts/AuthContext';
+import { useAuthOverlay } from '@/contexts/AuthOverlayContext';
 import { usePremiumOverlay } from '@/contexts/PremiumOverlayContext';
 import { useClickOutside } from '@/hooks/common/useClickOutside';
 import AvatarWithFallback from '@/components/app/common/AvatarWithFallback';
@@ -42,7 +44,10 @@ export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const { currentUser } = useCurrentUser();
-  const { signOut, loading: authLoading } = useAuth();
+  const { session, signOut, loading: authLoading } = useAuth();
+  const isGuest = !session;
+  const { openAuth } = useAuthOverlay();
+  const { promptAuthForProtectedHref } = useAuthGatedNavigation();
   const { isOpen: isPremiumOpen, openPremium } = usePremiumOverlay();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isComposerModalOpen, setIsComposerModalOpen] = useState(false);
@@ -140,10 +145,7 @@ export default function Sidebar() {
     if (href === ROUTES.settings) {
       return pathname === ROUTES.settings || pathname.startsWith(`${ROUTES.settings}/`);
     }
-    return (
-      pathname === href ||
-      (href === ROUTES.predictions && pathname === ROUTES.landing)
-    );
+    return pathname === href;
   };
 
   const renderNavItem = (item: (typeof allNavItems)[0]) => {
@@ -179,6 +181,14 @@ export default function Sidebar() {
         onMouseEnter={isProfile && hasProfile ? () => router.prefetch(profileHref) : undefined}
         onFocus={isProfile && hasProfile ? () => router.prefetch(profileHref) : undefined}
         onClick={(event) => {
+          if (promptAuthForProtectedHref(item.href, event)) {
+            return;
+          }
+          if (isProfile && isGuest) {
+            event.preventDefault();
+            openAuth({ view: 'signin' });
+            return;
+          }
           if (isProfile && !hasProfile) event.preventDefault();
         }}
         className={itemClassName}
@@ -221,7 +231,14 @@ export default function Sidebar() {
           
           {/* Post Button - Desktop & Tablet */}
           <button
-            onClick={() => setIsComposerModalOpen(true)}
+            type="button"
+            onClick={() => {
+              if (isGuest) {
+                openAuth({ view: 'signin' });
+                return;
+              }
+              setIsComposerModalOpen(true);
+            }}
             className="w-full flex items-center justify-center lg:justify-start lg:space-x-3 px-2 lg:px-4 py-3 rounded-xl transition-colors group bg-white text-black font-semibold hover:bg-gray-100 mt-2"
             title="Post"
           >
@@ -231,6 +248,7 @@ export default function Sidebar() {
         </nav>
 
         {/* User Profile Section */}
+        {!isGuest ? (
         <div className="px-1 lg:px-4 py-4 border-t border-white/10 relative" ref={desktopMenuRef}>
           <button
             type="button"
@@ -307,10 +325,11 @@ export default function Sidebar() {
             </div>
           )}
         </div>
+        ) : null}
       </aside>
 
       {/* Post composer modal - desktop & tablet */}
-      {isComposerModalOpen && (
+      {!isGuest && isComposerModalOpen && (
         <PostComposer
           currentUser={currentUser}
           onSubmit={handlePostSubmit}
@@ -319,7 +338,8 @@ export default function Sidebar() {
         />
       )}
 
-      {/* Mobile Bottom Navigation */}
+      {/* Mobile Bottom Navigation (signed-in only; guests use UnauthMobileBottomBar) */}
+      {!isGuest ? (
       <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-black border-t border-white/10 z-50" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <div className="flex items-center justify-around h-16 max-w-full">
           {mobileNavItems.map((item) => {
@@ -447,8 +467,10 @@ export default function Sidebar() {
           })}
         </div>
       </nav>
+      ) : null}
 
       {/* Tablet Floating Watchlist Button - Opens Watchlist Page */}
+      {!isGuest ? (
       <Link
         href={ROUTES.watchlist}
         prefetch={true}
@@ -462,6 +484,7 @@ export default function Sidebar() {
           Watchlist
         </span>
       </Link>
+      ) : null}
     </>
   );
 }

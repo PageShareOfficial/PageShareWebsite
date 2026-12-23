@@ -14,7 +14,13 @@ const signInWithGoogle = vi.hoisted(() => vi.fn());
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ signInWithGoogle, signInWithEmail: vi.fn(), signUpWithEmail: vi.fn() }),
 }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn() }) }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock('@/hooks/auth/usePostAuthReturnPath', () => ({
+  usePostAuthReturnPath: () => null,
+}));
 vi.mock('./ForgotPasswordForm', () => ({ default: () => null }));
 vi.mock('./EmailSignUpForm', () => ({ default: () => <div>sign-up form</div> }));
 

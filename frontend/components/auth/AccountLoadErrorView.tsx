@@ -36,7 +36,7 @@ export default function AccountLoadErrorView({
         retryDisabled={retrying}
         actionLabel={retrying ? 'Retrying...' : 'Try again'}
       />
-      <Link href={ROUTES.landing} className="text-sm text-[#1d9bf0] hover:underline">
+      <Link href={ROUTES.predictions} className="text-sm text-[#1d9bf0] hover:underline">
         Back to home
       </Link>
     </div>

@@ -144,7 +144,10 @@ def get_polls_for_posts(
     post_ids: List[UUID],
     user_id: Optional[UUID] = None,
 ) -> Dict[UUID, tuple]:
-    """Return map post_id -> (poll_id, options, results, total, user_vote, is_finished, expires_at)."""
+    """
+    Return map post_id -> (poll_id, options, results, total, user_vote, is_finished, expires_at).
+    user_id may be None for anonymous viewers (user_vote is always None in that case).
+    """
     if not post_ids:
         return {}
     polls = (

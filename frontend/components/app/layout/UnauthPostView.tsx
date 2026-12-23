@@ -31,7 +31,7 @@ export default function UnauthPostView({ post }: UnauthPostViewProps) {
       <div className={stickyHeaderClasses}>
         <div className="flex items-center px-4 h-14">
           <Link
-            href={ROUTES.landing}
+            href={ROUTES.predictions}
             className={'mr-4 p-2 hover:bg-white/10 rounded-full transition-colors inline-flex'}
             aria-label="Back to home"
           >

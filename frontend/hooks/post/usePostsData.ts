@@ -78,11 +78,6 @@ export function usePostsData({
       const token = session?.access_token ?? null;
       const isHomeFeed = !userId && !ticker;
 
-      if (isHomeFeed && !token) {
-        setLoading(false);
-        return;
-      }
-
       const cache = isHomeFeed ? getFeedCache() : null;
       if (isHomeFeed && !forceRefresh && cache && isFeedCacheValid()) {
         setPosts(cache.data);
@@ -96,15 +91,14 @@ export function usePostsData({
       setLoading(true);
       setError(null);
       try {
-        const res: ListPostsResponse =
-          isHomeFeed && token
-            ? await listFeed(token, { page, per_page: perPage })
-            : await listPosts(token, {
-                page,
-                per_page: perPage,
-                user_id: requestedUserId,
-                ticker: requestedTicker,
-              });
+        const res: ListPostsResponse = isHomeFeed
+          ? await listFeed(token, { page, per_page: perPage })
+          : await listPosts(token, {
+              page,
+              per_page: perPage,
+              user_id: requestedUserId,
+              ticker: requestedTicker,
+            });
         const mapped = res.data.map((p) => mapPostResponseToPost(p));
         if (!isHomeFeed) {
           const currentUserId = currentUserIdRef.current ?? undefined;
@@ -114,7 +108,7 @@ export function usePostsData({
           }
         }
         setPosts(mapped);
-        if (isHomeFeed && token) {
+        if (isHomeFeed) {
           setFeedCache(mapped, Date.now());
         }
       } catch (err) {

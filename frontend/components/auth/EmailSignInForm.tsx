@@ -12,9 +12,10 @@ import { ArrowRight, Lock, Mail } from '@/constants/icons';
 import LoadingState from '@/components/app/common/LoadingState';
 import { useAuth } from '@/contexts/AuthContext';
 import { getErrorMessage } from '@/utils/error/getErrorMessage';
-import { resolvePostAuthPath } from '@/utils/auth/postAuthRedirect';
+import { resolveDestinationAfterSignIn } from '@/utils/auth/authGate';
+import { usePostAuthReturnPath } from '@/hooks/auth/usePostAuthReturnPath';
 import { toFriendlySignInError } from '@/utils/auth/signInErrors';
-import { ROUTES, signedInLandingPath } from '@/constants/routes';
+import { signedInLandingPath } from '@/constants/routes';
 
 const signInSchema = z.object({
   email: z.string().email('Enter a valid email'),
@@ -40,6 +41,7 @@ export default function EmailSignInForm({
   const { signInWithEmail } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const returnPath = usePostAuthReturnPath();
 
   const {
     register,
@@ -61,9 +63,11 @@ export default function EmailSignInForm({
     try {
       const session = await signInWithEmail(data.email, data.password);
       if (session?.access_token) {
-        const destination = await resolvePostAuthPath(session.access_token, {
-          recordSessionStart: true,
-        });
+        const destination = await resolveDestinationAfterSignIn(
+          session.access_token,
+          returnPath,
+          { recordSessionStart: true },
+        );
         router.replace(destination);
       } else {
         router.replace(signedInLandingPath());
@@ -78,7 +82,7 @@ export default function EmailSignInForm({
   const isLanding = variant === 'landing';
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-3 sm:space-y-4">
       <div>
         {isLanding ? (
           <LandingFormInput
@@ -137,7 +141,7 @@ export default function EmailSignInForm({
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full py-3.5 rounded-xl bg-cyan-400 text-black font-semibold hover:bg-cyan-300 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_20px_rgba(34,211,238,0.3)]"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-400 py-3 text-sm font-semibold text-black shadow-[0_0_20px_rgba(34,211,238,0.3)] transition-colors hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-50 touch-manipulation sm:py-3.5 sm:text-base"
         >
           {isLoading ? (
             <LoadingState text="Signing in..." size="sm" inline className="text-black" />

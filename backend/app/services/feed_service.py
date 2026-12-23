@@ -9,8 +9,10 @@ from sqlalchemy.orm import Session
 from app.models.content_filter import ContentFilter
 from app.services.post_service import list_posts
 
-def _muted_and_blocked_user_ids(db: Session, user_id: UUID) -> List[UUID]:
+def _muted_and_blocked_user_ids(db: Session, user_id: Optional[UUID]) -> List[UUID]:
     """Return list of user ids that user_id has muted or blocked."""
+    if user_id is None:
+        return []
     rows = (
         db.query(ContentFilter.filtered_user_id)
         .filter(ContentFilter.user_id == user_id)
@@ -20,13 +22,13 @@ def _muted_and_blocked_user_ids(db: Session, user_id: UUID) -> List[UUID]:
 
 def get_feed(
     db: Session,
-    current_user_id: UUID,
+    current_user_id: Optional[UUID],
     page: int = 1,
     per_page: int = 20,
 ) -> Tuple[list, int]:
     """
     Return (list of (Post, User), total) for feed: all posts excluding muted/blocked authors.
-    Same shape as list_posts; uses list_posts with exclude_user_ids.
+    Anonymous viewers receive the public feed without mute/block filtering.
     """
     exclude = _muted_and_blocked_user_ids(db, current_user_id)
     return list_posts(

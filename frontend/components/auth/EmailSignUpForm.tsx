@@ -12,7 +12,8 @@ import { ArrowRight, Lock, Mail } from '@/constants/icons';
 import LoadingState from '@/components/app/common/LoadingState';
 import { useAuth } from '@/contexts/AuthContext';
 import { getErrorMessage } from '@/utils/error/getErrorMessage';
-import { resolvePostAuthPath } from '@/utils/auth/postAuthRedirect';
+import { resolveDestinationAfterSignIn } from '@/utils/auth/authGate';
+import { usePostAuthReturnPath } from '@/hooks/auth/usePostAuthReturnPath';
 import SignUpTermsNotice from '@/components/auth/SignUpTermsNotice';
 
 const signUpSchema = z
@@ -39,6 +40,7 @@ export default function EmailSignUpForm({
 }: EmailSignUpFormProps) {
   const { signUpWithEmail } = useAuth();
   const router = useRouter();
+  const returnPath = usePostAuthReturnPath();
   const [isLoading, setIsLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
@@ -57,9 +59,11 @@ export default function EmailSignUpForm({
     try {
       const session = await signUpWithEmail(data.email, data.password);
       if (session?.access_token) {
-        const destination = await resolvePostAuthPath(session.access_token, {
-          recordSessionStart: true,
-        });
+        const destination = await resolveDestinationAfterSignIn(
+          session.access_token,
+          returnPath,
+          { recordSessionStart: true },
+        );
         router.replace(destination);
         return;
       }
@@ -75,7 +79,7 @@ export default function EmailSignUpForm({
   const isLanding = variant === 'landing';
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-3 sm:space-y-4">
       {successMessage && (
         <div className="p-3 bg-teal-500/10 border border-teal-500/30 rounded-lg text-teal-400 text-sm">
           {successMessage}
@@ -154,7 +158,7 @@ export default function EmailSignUpForm({
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full py-3.5 rounded-xl bg-cyan-400 text-black font-semibold hover:bg-cyan-300 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_20px_rgba(34,211,238,0.3)]"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-400 py-3 text-sm font-semibold text-black shadow-[0_0_20px_rgba(34,211,238,0.3)] transition-colors hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-50 touch-manipulation sm:py-3.5 sm:text-base"
         >
           {isLoading ? (
             <LoadingState text="Creating account..." size="sm" inline className="text-black" />

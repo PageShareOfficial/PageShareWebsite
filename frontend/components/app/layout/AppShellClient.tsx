@@ -2,7 +2,10 @@
 
 import { Suspense } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { AuthOverlayProvider } from '@/contexts/AuthOverlayContext';
 import { PremiumOverlayProvider } from '@/contexts/PremiumOverlayContext';
+import AuthOverlay from '@/components/auth/AuthOverlay';
+import GuestAuthEffects from '@/components/auth/GuestAuthEffects';
 import { SavedAnalystsProvider } from '@/hooks/predictions/useSavedAnalysts';
 import PremiumOverlay from '@/components/app/plans/PremiumOverlay';
 import CheckoutReturnBanner from '@/components/app/billing/CheckoutReturnBanner';
@@ -23,7 +26,6 @@ function SignedInChrome({ children }: Readonly<{ children: React.ReactNode }>) {
       <Suspense fallback={null}>
         <CheckoutReturnBanner />
       </Suspense>
-      <PremiumOverlay />
     </>
   );
 }
@@ -41,13 +43,20 @@ export default function AppShellClient({ children, initialSignedIn }: AppShellCl
 
   return (
     <SavedAnalystsProvider>
-      <PremiumOverlayProvider>
-        {isSignedIn ? (
-          <SignedInChrome>{children}</SignedInChrome>
-        ) : (
-          <PublicAppChrome>{children}</PublicAppChrome>
-        )}
-      </PremiumOverlayProvider>
+      <AuthOverlayProvider>
+        <PremiumOverlayProvider>
+          {isSignedIn ? (
+            <SignedInChrome>{children}</SignedInChrome>
+          ) : (
+            <PublicAppChrome>{children}</PublicAppChrome>
+          )}
+          <Suspense fallback={null}>
+            <GuestAuthEffects />
+          </Suspense>
+          <AuthOverlay />
+          <PremiumOverlay />
+        </PremiumOverlayProvider>
+      </AuthOverlayProvider>
     </SavedAnalystsProvider>
   );
 }
