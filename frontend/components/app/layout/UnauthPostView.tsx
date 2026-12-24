@@ -21,7 +21,7 @@ type UnauthPostViewProps = {
 
 /**
  * Renders the unauthenticated single-post middle column; the `(app)` shell provides
- * the public sidebar (PublicAppChrome).
+ * the shared app shell sidebar (guest chrome).
  */
 export default function UnauthPostView({ post }: UnauthPostViewProps) {
   const formattedDateTime = formatDateTime(post.createdAtRaw ?? undefined);

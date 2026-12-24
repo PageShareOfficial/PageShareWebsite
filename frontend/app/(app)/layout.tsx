@@ -3,10 +3,9 @@ import AppShellClient from '@/components/app/layout/AppShellClient';
 import { hasSupabaseAuthCookie } from '@/lib/supabase/authCookie';
 
 /**
- * Shared three-column shell for app routes (route group does not affect URLs).
- * Pages render only the middle column: headers, Topbar, and scrollable content.
- * The auth cookie picks the first-paint chrome so signed-out visitors never see the
- * signed-in sidebars, even before the client session loads.
+ * Shared app shell for app routes (route group does not affect URLs).
+ * Desktop: fixed left rail; tablet: in-flow rail; mobile: bottom navigation.
+ * Desktop uses fixed left and right rails for both signed-in and guest visitors.
  */
 export default async function AppShellLayout({
   children,

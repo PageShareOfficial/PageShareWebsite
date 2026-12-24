@@ -6,6 +6,7 @@ import PostCard from '../post/PostCard';
 import PostComposer from '../composer/PostComposer';
 import { Post } from '@/types';
 import { isPost } from '@/utils/content/postUtils';
+import { useAuth } from '@/contexts/AuthContext';
 import { useCurrentUser } from '@/hooks/user/useCurrentUser';
 import LoadingState from '../common/LoadingState';
 import ErrorState from '../common/ErrorState';
@@ -56,7 +57,9 @@ export default function Feed({
   onClearPostError,
 }: FeedProps) {
   const [isComposerModalOpen, setIsComposerModalOpen] = useState(false);
+  const { session } = useAuth();
   const { currentUser } = useCurrentUser();
+  const showComposer = Boolean(onNewPost && session);
 
   const handlePostSubmit = (text: string, media?: File[], gifUrl?: string, poll?: { options: string[]; duration: number }) => {
     if (onNewPost) {
@@ -69,7 +72,7 @@ export default function Feed({
   return (
     <main className="w-full bg-black">
       {/* Post composer - desktop & tablet only - only show if onNewPost is provided */}
-      {onNewPost && (
+      {showComposer && (
         <div className="hidden md:block">
           {postError && onClearPostError && (
             <div className="mb-3 flex items-center justify-between rounded-lg bg-red-500/10 px-4 py-2 text-red-400 text-sm">
@@ -85,10 +88,10 @@ export default function Feed({
         </div>
       )}
 
-      {onNewPost && <NetworkCollapsible />}
+      {onNewPost ? <NetworkCollapsible /> : null}
 
-      {/* Floating Post Button - Mobile Only - Only show if onNewPost is provided */}
-      {onNewPost && (
+      {/* Floating Post Button - Mobile Only */}
+      {showComposer && (
         <button
           onClick={() => setIsComposerModalOpen(true)}
           className="md:hidden fixed bottom-24 right-4 z-40 w-14 h-14 bg-white text-black rounded-full shadow-lg hover:bg-gray-100 transition-colors flex items-center justify-center"
@@ -99,7 +102,7 @@ export default function Feed({
       )}
 
       {/* Post composer modal - mobile */}
-      {onNewPost && isComposerModalOpen && (
+      {showComposer && isComposerModalOpen && (
         <PostComposer
           currentUser={currentUser}
           onSubmit={handlePostSubmit}

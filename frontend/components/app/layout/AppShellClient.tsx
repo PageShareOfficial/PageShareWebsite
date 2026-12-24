@@ -9,26 +9,10 @@ import GuestAuthEffects from '@/components/auth/GuestAuthEffects';
 import { SavedAnalystsProvider } from '@/hooks/predictions/useSavedAnalysts';
 import PremiumOverlay from '@/components/app/plans/PremiumOverlay';
 import CheckoutReturnBanner from '@/components/app/billing/CheckoutReturnBanner';
-import Sidebar from '@/components/app/layout/Sidebar';
-import RightSidebar from '@/components/app/layout/RightSidebar';
-import PublicAppChrome from '@/components/app/layout/PublicAppChrome';
-
-function SignedInChrome({ children }: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <>
-      <div className="min-h-screen bg-black">
-        <div className="flex justify-center">
-          <Sidebar />
-          <div className="flex-1 flex flex-col min-w-0 max-w-[600px]">{children}</div>
-          <RightSidebar />
-        </div>
-      </div>
-      <Suspense fallback={null}>
-        <CheckoutReturnBanner />
-      </Suspense>
-    </>
-  );
-}
+import AppShellLayout from '@/components/app/layout/AppShellLayout';
+import MobileAppMenuPanel from '@/components/app/layout/MobileAppMenuPanel';
+import MobileBottomTabBar from '@/components/app/layout/MobileBottomTabBar';
+import { MobileAppMenuProvider } from '@/contexts/MobileAppMenuContext';
 
 type AppShellClientProps = Readonly<{
   children: React.ReactNode;
@@ -36,7 +20,6 @@ type AppShellClientProps = Readonly<{
   initialSignedIn: boolean;
 }>;
 
-/** Signed-out visitors get the public chrome and never see the signed-in sidebars. */
 export default function AppShellClient({ children, initialSignedIn }: AppShellClientProps) {
   const { session, loading } = useAuth();
   const isSignedIn = loading ? initialSignedIn : Boolean(session);
@@ -45,11 +28,16 @@ export default function AppShellClient({ children, initialSignedIn }: AppShellCl
     <SavedAnalystsProvider>
       <AuthOverlayProvider>
         <PremiumOverlayProvider>
+          <MobileAppMenuProvider>
+            <AppShellLayout>{children}</AppShellLayout>
+            <MobileBottomTabBar />
+            <MobileAppMenuPanel />
+          </MobileAppMenuProvider>
           {isSignedIn ? (
-            <SignedInChrome>{children}</SignedInChrome>
-          ) : (
-            <PublicAppChrome>{children}</PublicAppChrome>
-          )}
+            <Suspense fallback={null}>
+              <CheckoutReturnBanner />
+            </Suspense>
+          ) : null}
           <Suspense fallback={null}>
             <GuestAuthEffects />
           </Suspense>

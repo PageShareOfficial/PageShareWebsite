@@ -12,7 +12,7 @@ export default function RightRail() {
   const showPremiumUpgradeCard = !isSubscriptionLoading && !isPremium;
 
   return (
-    <aside className="hidden lg:flex flex-col w-[350px] sticky top-0 h-screen pt-6 overflow-y-auto">
+    <aside className="flex h-full flex-col overflow-y-auto pt-6">
       <div className="flex flex-col gap-4 pb-6">
         <NetworkCard />
 

@@ -51,9 +51,7 @@ export default function Sidebar() {
   const { isOpen: isPremiumOpen, openPremium } = usePremiumOverlay();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isComposerModalOpen, setIsComposerModalOpen] = useState(false);
-  const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
   const desktopMenuRef = useRef<HTMLDivElement>(null);
-  const moreMenuRef = useRef<HTMLDivElement>(null);
   const [isScrolling, setIsScrolling] = useState(false);
 
   // Close menus when clicking outside
@@ -61,12 +59,6 @@ export default function Sidebar() {
     ref: desktopMenuRef,
     handler: () => setIsProfileMenuOpen(false),
     enabled: isProfileMenuOpen,
-  });
-
-  useClickOutside({
-    ref: moreMenuRef,
-    handler: () => setIsMoreMenuOpen(false),
-    enabled: isMoreMenuOpen,
   });
 
   // Handle scroll for watchlist button fade
@@ -118,16 +110,6 @@ export default function Sidebar() {
 
   // Desktop nav items (without watchlist since it's in right rail, but with Premium and Settings)
   const desktopNavItems = allNavItems.filter(item => item.name !== 'Watchlist');
-  
-  // Mobile nav items: Predictions, Discussions, Discover, Watchlist, More, Profile
-  const mobileNavItems = [
-    { name: 'Predictions', icon: LuChartCandlestick, href: ROUTES.predictions, prefetch: true },
-    { name: 'Discussions', icon: MessageCircle, href: ROUTES.discussions, prefetch: true },
-    { name: 'Discover', icon: Search, href: ROUTES.discover, prefetch: true },
-    { name: 'Watchlist', icon: List, href: ROUTES.watchlist, prefetch: true },
-    { name: 'More', icon: Ellipsis, href: '#', isMore: true, prefetch: true },
-    { name: 'Profile', icon: User, href: profileHref, prefetch: false },
-  ];
   
   // Tablet nav items (without watchlist since it's a floating button, but with Premium and Settings)
   const tabletNavItems = allNavItems.filter(item => item.name !== 'Watchlist');
@@ -205,7 +187,7 @@ export default function Sidebar() {
   return (
     <>
       {/* Desktop & Tablet Sidebar */}
-      <aside className="hidden md:flex flex-col h-screen sticky top-0 border-r border-white/10 bg-black transition-all duration-300 md:w-20 lg:w-[275px] shrink-0 z-10">
+      <aside className="hidden md:flex flex-col h-screen border-r border-white/10 bg-black transition-all duration-300 md:sticky md:top-0 md:w-20 md:shrink-0 lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:w-[275px]">
         {/* Logo Header */}
         <div className="p-4 lg:pl-2 lg:pr-2 flex items-center justify-center lg:justify-start">
           <Link href={signedInLandingPath()} prefetch={true} className="flex items-center lg:px-6">
@@ -229,22 +211,17 @@ export default function Sidebar() {
             {desktopNavItems.map((item) => renderNavItem(item))}
           </div>
           
-          {/* Post Button - Desktop & Tablet */}
-          <button
-            type="button"
-            onClick={() => {
-              if (isGuest) {
-                openAuth({ view: 'signin' });
-                return;
-              }
-              setIsComposerModalOpen(true);
-            }}
-            className="w-full flex items-center justify-center lg:justify-start lg:space-x-3 px-2 lg:px-4 py-3 rounded-xl transition-colors group bg-white text-black font-semibold hover:bg-gray-100 mt-2"
-            title="Post"
-          >
-            <Pencil className="w-5 h-5 shrink-0" />
-            <span className="hidden lg:inline">Post</span>
-          </button>
+          {!isGuest ? (
+            <button
+              type="button"
+              onClick={() => setIsComposerModalOpen(true)}
+              className="mt-2 flex w-full items-center justify-center rounded-xl bg-white px-2 py-3 font-semibold text-black transition-colors hover:bg-gray-100 group lg:justify-start lg:space-x-3 lg:px-4"
+              title="Post"
+            >
+              <Pencil className="h-5 w-5 shrink-0" />
+              <span className="hidden lg:inline">Post</span>
+            </button>
+          ) : null}
         </nav>
 
         {/* User Profile Section */}
@@ -338,137 +315,6 @@ export default function Sidebar() {
         />
       )}
 
-      {/* Mobile Bottom Navigation (signed-in only; guests use UnauthMobileBottomBar) */}
-      {!isGuest ? (
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-black border-t border-white/10 z-50" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-        <div className="flex items-center justify-around h-16 max-w-full">
-          {mobileNavItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = item.isMore ? false : getActiveNav(item.href, item.name);
-            const isMore = (item as any).isMore;
-            
-            if (isMore) {
-              return (
-                <div key={item.name} className="relative flex-1 h-full" ref={moreMenuRef}>
-                  <button
-                    onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)}
-                    className={`flex flex-col items-center justify-center w-full h-full transition-colors min-w-0 ${
-                      isMoreMenuOpen
-                        ? 'text-white'
-                        : 'text-gray-400'
-                    }`}
-                  >
-                    <Icon className="w-5 h-5 mb-1 shrink-0" />
-                    <span className="text-[10px] font-medium truncate px-1">{item.name}</span>
-                  </button>
-                  
-                  {/* More Menu Dropdown */}
-                  {isMoreMenuOpen && (
-                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 bg-black border border-white/10 rounded-xl shadow-lg overflow-hidden z-50 min-w-[150px]">
-                      <Link
-                        href={ROUTES.events}
-                        prefetch={true}
-                        onClick={() => setIsMoreMenuOpen(false)}
-                        className={`flex items-center space-x-3 px-4 py-3 hover:bg-white/5 transition-colors ${
-                          getActiveNav(ROUTES.events) ? 'bg-white/10 text-white' : 'text-white'
-                        }`}
-                      >
-                        <GrSchedule className="w-4 h-4" />
-                        <span className="text-sm">Events</span>
-                      </Link>
-                      <Link
-                        href={ROUTES.labs}
-                        prefetch={true}
-                        onClick={() => setIsMoreMenuOpen(false)}
-                        className={`flex items-center space-x-3 px-4 py-3 hover:bg-white/5 transition-colors border-t border-white/10 ${
-                          getActiveNav(ROUTES.labs) ? 'bg-white/10 text-white' : 'text-white'
-                        }`}
-                      >
-                        <FlaskConical className="w-4 h-4" />
-                        <span className="text-sm">Labs</span>
-                      </Link>
-                      <Link
-                        href={ROUTES.bookmarks}
-                        prefetch={true}
-                        onClick={() => setIsMoreMenuOpen(false)}
-                        className={`flex items-center space-x-3 px-4 py-3 hover:bg-white/5 transition-colors border-t border-white/10 ${
-                          getActiveNav(ROUTES.bookmarks) ? 'bg-white/10 text-white' : 'text-white'
-                        }`}
-                      >
-                        <Bookmark className="w-4 h-4" />
-                        <span className="text-sm">Bookmarks</span>
-                      </Link>
-                      {currentUser.isAdmin && (
-                        <Link
-                          href={ROUTES.admin}
-                          prefetch={false}
-                          onClick={() => setIsMoreMenuOpen(false)}
-                          className={`flex items-center space-x-3 px-4 py-3 hover:bg-white/5 transition-colors border-t border-white/10 ${
-                            getActiveNav(ROUTES.admin) ? 'bg-white/10 text-white' : 'text-white'
-                          }`}
-                        >
-                          <ShieldCheck className="w-4 h-4" />
-                          <span className="text-sm">Admin</span>
-                        </Link>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsMoreMenuOpen(false);
-                          openPremium();
-                        }}
-                        className={`w-full flex items-center space-x-3 px-4 py-3 hover:bg-white/5 transition-colors border-t border-white/10 text-left ${
-                          isPremiumOpen ? 'bg-white/10 text-white' : 'text-white'
-                        }`}
-                      >
-                        <MdOutlineWorkspacePremium className="w-4 h-4" />
-                        <span className="text-sm">Premium</span>
-                      </button>
-                      <Link
-                        href={ROUTES.settings}
-                        prefetch={true}
-                        onClick={() => setIsMoreMenuOpen(false)}
-                        className={`flex items-center space-x-3 px-4 py-3 hover:bg-white/5 transition-colors border-t border-white/10 ${
-                          getActiveNav(ROUTES.settings) ? 'bg-white/10 text-white' : 'text-white'
-                        }`}
-                      >
-                        <Settings className="w-4 h-4" />
-                        <span className="text-sm">Settings</span>
-                      </Link>
-                    </div>
-                  )}
-                </div>
-              );
-            }
-            
-            const isProfileNav = item.name === 'Profile';
-            return (
-              <Link
-                key={item.name}
-                href={item.href}
-                prefetch={(item as { prefetch?: boolean }).prefetch !== false}
-                onMouseEnter={isProfileNav && hasProfile ? () => router.prefetch(profileHref) : undefined}
-                onFocus={isProfileNav && hasProfile ? () => router.prefetch(profileHref) : undefined}
-                onClick={(event) => {
-                  if (isProfileNav && !hasProfile) event.preventDefault();
-                }}
-                className={`flex flex-col items-center justify-center flex-1 h-full transition-colors min-w-0 ${
-                  isActive
-                    ? 'text-white'
-                    : 'text-gray-400'
-                }`}
-                aria-current={isActive ? 'page' : undefined}
-                aria-disabled={isProfileNav && !hasProfile ? true : undefined}
-              >
-                <Icon className="w-5 h-5 mb-1 shrink-0" />
-                <span className="text-[10px] font-medium truncate px-1">{item.name}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
-      ) : null}
-
       {/* Tablet Floating Watchlist Button - Opens Watchlist Page */}
       {!isGuest ? (
       <Link
@@ -488,4 +334,3 @@ export default function Sidebar() {
     </>
   );
 }
-
