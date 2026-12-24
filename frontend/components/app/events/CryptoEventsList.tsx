@@ -1,8 +1,8 @@
 import type { CryptoEvent } from '@/types/cryptoEvents';
 import CryptoEventCard from './CryptoEventCard';
 
-/** First grid row (two columns from `sm`) is above the fold; one of its banners is usually the LCP. */
-const ABOVE_FOLD_CARD_COUNT = 2;
+/** First grid row (three columns from `sm`) is above the fold; one of its banners is usually the LCP. */
+const ABOVE_FOLD_CARD_COUNT = 3;
 
 export default function CryptoEventsList({ events }: { events: CryptoEvent[] }) {
   if (events.length === 0) {
@@ -11,7 +11,7 @@ export default function CryptoEventsList({ events }: { events: CryptoEvent[] }) 
     );
   }
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
       {events.map((event, index) => (
         <CryptoEventCard
           key={event.id}
