@@ -28,7 +28,7 @@ function EventBanner({ event, isAboveFold = false }: CryptoEventCardProps) {
           alt=""
           fill
           loading={isAboveFold ? 'eager' : 'lazy'}
-          sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"
+          sizes="(min-width: 640px) 33vw, 100vw"
           className="object-cover"
         />
       ) : (
