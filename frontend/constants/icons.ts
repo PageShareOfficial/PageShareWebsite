@@ -20,6 +20,7 @@ export {
   ExternalLink,
   House,
   List,
+  Menu,
   Settings,
   X,
 } from 'lucide-react';

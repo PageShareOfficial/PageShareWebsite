@@ -1,4 +1,6 @@
+import { useAuth } from '@/contexts/AuthContext';
 import { useSubscription } from '@/hooks/billing/useSubscription';
+import { resolvePredictionsPageHeader } from '@/utils/predictions/predictionsPageHeader';
 
 export type PredictionsViewVariant = 'free' | 'analyst' | 'investor';
 
@@ -38,10 +40,7 @@ export function usePredictionsView(): {
 }
 
 export function usePredictionsPageHeader() {
+  const { session } = useAuth();
   const { variant } = usePredictionsView();
-
-  if (variant === 'investor') {
-    return { title: 'Dashboard', showSubmit: false };
-  }
-  return { title: 'Dashboard', showSubmit: true };
+  return resolvePredictionsPageHeader(Boolean(session), variant);
 }

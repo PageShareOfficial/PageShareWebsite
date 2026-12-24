@@ -8,6 +8,7 @@ import ComposerMediaToolbar from '@/components/app/composer/ComposerMediaToolbar
 import ComposerQuoteOriginalPost from '@/components/app/composer/ComposerQuoteOriginalPost';
 import ComposerSharedExtras from '@/components/app/composer/ComposerSharedExtras';
 import ComposerModalShell from '@/components/app/composer/ComposerModalShell';
+import { useAuth } from '@/contexts/AuthContext';
 import { useComposerCore } from '@/hooks/composer/useComposerCore';
 import { useMinSmViewport } from '@/hooks/common/useMinSmViewport';
 import {
@@ -45,6 +46,7 @@ export default function PostComposer({
   allPosts = [],
   isPosting = false,
 }: PostComposerProps) {
+  const { session } = useAuth();
   const isSmUp = useMinSmViewport();
   const originalPost = originalPostId
     ? allPosts.find((post) => post.id === originalPostId)
@@ -100,6 +102,10 @@ export default function PostComposer({
     isPosting ||
     core.isContentEmpty ||
     (core.text.length > 0 && core.counter.isOverLimit);
+
+  if (!session) {
+    return null;
+  }
 
   const placeholder = core.exceedsFreeLimit
     ? 'Upgrade to Premium to post longer content'

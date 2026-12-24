@@ -29,7 +29,13 @@ vi.mock('@/components/app/plans/PremiumOverlay', () => ({ default: () => null })
 vi.mock('@/components/app/billing/CheckoutReturnBanner', () => ({ default: () => null }));
 vi.mock('./Sidebar', () => ({ default: () => <div data-testid="sidebar" /> }));
 vi.mock('./RightSidebar', () => ({ default: () => <div data-testid="right-sidebar" /> }));
-vi.mock('./UnauthMobileBottomBar', () => ({ default: () => <div data-testid="unauth-bottom-bar" /> }));
+vi.mock('./MobileBottomTabBar', () => ({
+  default: () => <div data-testid="mobile-bottom-tabs" />,
+}));
+vi.mock('./MobileAppMenuPanel', () => ({ default: () => null }));
+vi.mock('@/contexts/MobileAppMenuContext', () => ({
+  MobileAppMenuProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
 
 function renderShell(initialSignedIn: boolean) {
   render(
@@ -50,8 +56,8 @@ describe('AppShellClient', () => {
   it('shows the public chrome to signed-out visitors', () => {
     renderShell(false);
     expect(screen.getByTestId('sidebar')).toBeInTheDocument();
-    expect(screen.getByTestId('unauth-bottom-bar')).toBeInTheDocument();
-    expect(screen.queryByTestId('right-sidebar')).not.toBeInTheDocument();
+    expect(screen.getByTestId('mobile-bottom-tabs')).toBeInTheDocument();
+    expect(screen.getByTestId('right-sidebar')).toBeInTheDocument();
     expect(screen.getByText('Page content')).toBeInTheDocument();
   });
 
@@ -60,19 +66,19 @@ describe('AppShellClient', () => {
     renderShell(false);
     expect(screen.getByTestId('sidebar')).toBeInTheDocument();
     expect(screen.getByTestId('right-sidebar')).toBeInTheDocument();
-    expect(screen.queryByTestId('unauth-bottom-bar')).not.toBeInTheDocument();
+    expect(screen.getByTestId('mobile-bottom-tabs')).toBeInTheDocument();
   });
 
   it('uses the server hint while the session is loading', () => {
     authState.loading = true;
     renderShell(false);
     expect(screen.getByTestId('sidebar')).toBeInTheDocument();
-    expect(screen.getByTestId('unauth-bottom-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('mobile-bottom-tabs')).toBeInTheDocument();
   });
 
   it('trusts the loaded session over a stale server hint', () => {
     renderShell(true);
     expect(screen.getByTestId('sidebar')).toBeInTheDocument();
-    expect(screen.getByTestId('unauth-bottom-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('mobile-bottom-tabs')).toBeInTheDocument();
   });
 });

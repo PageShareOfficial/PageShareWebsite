@@ -13,9 +13,11 @@ import { useOnlineStatus } from '@/hooks/common/useOnlineStatus';
 export default function PredictionsDashboard() {
   const { variant, isResolving } = usePredictionsView();
   const flags = usePredictionsDashboardFlags(variant);
-  const { backendUser } = useAuth();
+  const { session, backendUser } = useAuth();
+  const isSignedIn = Boolean(session);
   const isOnline = useOnlineStatus();
-  const showOwnStats = variant === 'analyst' || (variant === 'free' && !isResolving);
+  const showOwnStats =
+    isSignedIn && (variant === 'analyst' || (variant === 'free' && !isResolving));
 
   const {
     leaderboard,
@@ -34,7 +36,8 @@ export default function PredictionsDashboard() {
   const showAnalystStatsLoading = showOwnStats && !analystScore && !analystScoreError;
   const showLeaderboardHeading = flags.showLeaderboardHeading;
   const showSavedAnalystsBlock =
-    flags.showSavedAnalysts || (isResolving && variant === 'investor');
+    isSignedIn &&
+    (flags.showSavedAnalysts || (isResolving && variant === 'investor'));
 
   return (
     <div className="space-y-6">
